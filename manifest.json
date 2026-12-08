@@ -1,0 +1,19 @@
+{
+  "name": "星罗 — 个人关系网与情报备忘录",
+  "short_name": "星罗",
+  "description": "离线优先的个人关系图谱与双维度近况备忘录",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF9FC",
+  "theme_color": "#022448",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

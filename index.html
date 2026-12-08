@@ -1,0 +1,4051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta name="theme-color" content="#022448">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="星罗">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#022448">
+  <title>星罗</title>
+  <style>
+    /* ==========================================================================
+       1. Design Tokens (Crisp Editorial Slate + Pill-Forward Mobile)
+       ========================================================================== */
+    :root {
+      --primary: #022448;
+      --on-primary: #FFFFFF;
+      --primary-container: #1E3A5F;
+      --on-primary-container: #D5E3FF;
+
+      --secondary: #AB3425;
+      --on-secondary: #FFFFFF;
+      --secondary-container: #FFDAD4;
+      --on-secondary-container: #680200;
+
+      --tertiary: #60410C;
+      --on-tertiary: #FFFFFF;
+      --tertiary-container: #FFDDB2;
+      --on-tertiary-container: #452B00;
+
+      --success: #1F6E43;
+      --warning: #9A5B00;
+      --error: #BA1A1A;
+
+      --surface: #FAF9FC;
+      --surface-lowest: #FFFFFF;
+      --surface-low: #F4F3F7;
+      --surface-container: #EEEDF1;
+      --surface-high: #E9E7EB;
+
+      --on-surface: #1A1C1E;
+      --on-surface-variant: #43474E;
+      --outline: #74777F;
+      --outline-variant: #C4C6CF;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --radius-pill: 9999px;
+
+      --shadow-sm: 0 2px 8px rgba(2, 36, 72, 0.06);
+      --shadow-md: 0 8px 24px -4px rgba(2, 36, 72, 0.10);
+      --shadow-lg: 0 14px 36px -6px rgba(2, 36, 72, 0.16);
+
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-sm { width: 15px; height: 15px; }
+    .icon-lg { width: 20px; height: 20px; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       2. Dual-Platform Responsive App Shell
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      background: var(--surface);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Desktop Left Rail & Right Inspector (hidden on mobile) */
+    .desktop-left-rail,
+    .desktop-right-rail {
+      display: none;
+    }
+
+    .center-workspace {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+
+    /* Demo Banner (One-time dismissible) */
+    .demo-banner {
+      flex-shrink: 0;
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-bottom: 1px solid rgba(96, 65, 12, 0.18);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      z-index: 26;
+    }
+
+    .demo-banner-btn {
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: opacity 120ms ease;
+    }
+    .demo-banner-btn:hover { opacity: 0.9; }
+
+    /* Sync Pill */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 120ms ease;
+    }
+    .sync-pill:hover { background: var(--surface-container); }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--outline);
+    }
+    .sync-pill.synced .sync-dot { background: var(--success); }
+    .sync-pill.syncing .sync-dot { background: var(--warning); animation: pulse 1s infinite; }
+    .sync-pill.error .sync-dot { background: var(--error); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Segmented Pill Toggle */
+    .segmented-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      flex-shrink: 0;
+    }
+    .segmented-btn {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      transition: all 140ms ease;
+      white-space: nowrap;
+    }
+    .segmented-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Searchbar */
+    .searchbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      height: 40px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-lowest);
+      border: 1px solid var(--outline-variant);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 120ms ease;
+    }
+    .searchbar:focus-within {
+      border-color: var(--primary);
+    }
+    .searchbar input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--on-surface);
+    }
+    .searchbar input::placeholder { color: var(--outline); }
+
+    /* Filter Chips Row */
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+    .chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      min-height: 30px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-lowest);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 120ms ease;
+      white-space: nowrap;
+    }
+    .chip:hover { background: var(--surface-low); }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .chip.temp-chip { color: var(--secondary); border-color: rgba(171, 52, 37, 0.4); }
+    .chip.temp-chip.active { background: var(--secondary); border-color: var(--secondary); color: var(--on-secondary); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary); color: var(--on-primary); }
+    .badge-primary-soft { background: var(--on-primary-container); color: var(--primary); }
+    .badge-secondary { background: var(--secondary); color: var(--on-secondary); }
+    .badge-secondary-soft { background: var(--secondary-container); color: var(--on-secondary-container); }
+    .badge-tertiary { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .badge-neutral { background: var(--surface-low); border: 1px solid var(--outline-variant); color: var(--on-surface-variant); }
+    .badge-temp {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border: 1px dashed var(--secondary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      min-height: 38px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 120ms ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-sm); }
+    .btn-primary:hover { background: var(--primary-container); }
+    .btn-secondary { background: var(--secondary); color: var(--on-secondary); box-shadow: var(--shadow-sm); }
+    .btn-secondary:hover { opacity: 0.92; }
+    .btn-outline {
+      background: var(--surface-lowest);
+      color: var(--primary);
+      border: 1px solid var(--outline-variant);
+    }
+    .btn-outline:hover { background: var(--surface-low); }
+    .btn-danger-outline {
+      background: var(--surface-lowest);
+      color: var(--error);
+      border: 1px solid rgba(186, 26, 26, 0.35);
+    }
+    .btn-danger-outline:hover { background: #FFDAD6; }
+    .btn-sm { padding: 5px 12px; min-height: 30px; font-size: 12px; }
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--surface-lowest);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-icon:hover { background: var(--surface-container); }
+
+    /* Mobile Bottom Navigation */
+    .mobile-bottom-nav {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: var(--surface-lowest);
+      border-top: 1px solid var(--outline-variant);
+      z-index: 30;
+    }
+    .nav-tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: var(--radius-md);
+      color: var(--on-surface-variant);
+      font-size: 11px;
+      font-weight: 700;
+      transition: color 120ms ease, background 120ms ease;
+    }
+    .nav-tab-btn.active {
+      color: var(--primary);
+      background: var(--surface-low);
+    }
+
+    /* ==========================================================================
+       3. Tab Views Container
+       ========================================================================== */
+    .tab-view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .tab-view.active {
+      display: flex;
+    }
+
+    .scroll-view {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-lowest);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-temp {
+      border: 2px dashed var(--secondary);
+    }
+    .card-subtle {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 14px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface-lowest);
+    }
+    .textarea { resize: vertical; min-height: 96px; line-height: 1.6; }
+
+    /* ==========================================================================
+       4. Graph Canvas & Interactive Nodes
+       ========================================================================== */
+    .graph-viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--surface);
+      background-image: radial-gradient(circle, var(--outline-variant) 1px, transparent 1px);
+      background-size: 20px 20px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .graph-banner {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      z-index: 15;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--outline-variant);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      max-width: calc(100% - 76px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .graph-zoom-controls {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .graph-fab-group {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .graph-stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .graph-svg {
+      position: absolute;
+      left: -2000px;
+      top: -2000px;
+      width: 4000px;
+      height: 4000px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .edge-label-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-lowest);
+      border: 1px solid var(--outline-variant);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(2, 36, 72, 0.08);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 200ms var(--ease-out);
+      z-index: 5;
+    }
+    .edge-label-pill.is-temp {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    .graph-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 10;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+      cursor: pointer;
+    }
+
+    .node-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      background: var(--surface-lowest);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+      transition: transform 140ms ease, box-shadow 140ms ease;
+      overflow: hidden;
+      padding: 2px;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .graph-node:hover .node-avatar {
+      transform: scale(1.07);
+    }
+    .graph-node.is-center .node-avatar {
+      width: 60px;
+      height: 60px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 4px solid var(--on-primary-container);
+      font-size: 15px;
+      box-shadow: var(--shadow-md);
+    }
+    .graph-node.is-me .node-avatar {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .graph-node.is-me.is-center .node-avatar {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .graph-node.is-temp .node-avatar {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border: 2px dashed var(--secondary);
+    }
+    .graph-node.is-selected .node-avatar {
+      box-shadow: 0 0 0 4px rgba(2, 36, 72, 0.22);
+    }
+    .graph-node.is-temp.is-selected .node-avatar {
+      box-shadow: 0 0 0 4px rgba(171, 52, 37, 0.24);
+    }
+
+    .node-caption {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-lowest);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      max-width: 132px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .graph-node.is-center .node-caption {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .graph-node.is-temp .node-caption {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    /* Mobile Docked Bottom Focus Card */
+    .mobile-focus-dock {
+      flex-shrink: 0;
+      background: var(--surface-lowest);
+      border-top: 1px solid var(--outline-variant);
+      border-radius: 20px 20px 0 0;
+      padding: 8px 16px 12px;
+      box-shadow: 0 -6px 20px rgba(2, 36, 72, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+    .dock-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--outline-variant);
+      margin: 0 auto 2px;
+    }
+
+    /* ==========================================================================
+       5. Capture (Dual Mode) & Touch Segmenter Tokens
+       ========================================================================== */
+    .token-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-lowest);
+      border: 1px solid var(--outline-variant);
+      min-height: 72px;
+    }
+    .word-token {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-low);
+      border: 1px solid transparent;
+      color: var(--on-surface);
+      font-size: 13px;
+      transition: all 120ms ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .word-token:hover { border-color: var(--outline); }
+    .word-token.role-person {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+    .word-token.role-source {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border-color: var(--secondary);
+      font-weight: 700;
+    }
+    .word-token.role-relation {
+      background: var(--on-primary-container);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    .word-token.role-circle {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: var(--tertiary);
+      font-weight: 700;
+    }
+    .word-token.merge-selected {
+      outline: 2px solid var(--secondary);
+      outline-offset: 1px;
+      background: var(--secondary-container);
+    }
+
+    /* ==========================================================================
+       6. Person Dossier Full Overlay (Mobile) & Timeline
+       ========================================================================== */
+    .dossier-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideInRight 200ms var(--ease-out);
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(24px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .timeline-card {
+      background: var(--surface-lowest);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .timeline-card.type-second {
+      border-left: 3px solid var(--secondary);
+    }
+    .timeline-card.type-first {
+      border-left: 3px solid var(--primary);
+    }
+
+    /* ==========================================================================
+       7. Bottom Sheets / Modals & Toast
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 36, 72, 0.42);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+      animation: fadeIn 150ms ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88dvh;
+      background: var(--surface-lowest);
+      border-radius: 22px 22px 0 0;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetUp 220ms var(--ease-out);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(32px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 14px 18px 10px;
+      border-bottom: 1px solid var(--outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-footer {
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--outline-variant);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      background: var(--surface-lowest);
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 200;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 200ms var(--ease-out);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.toast-error { background: var(--error); }
+    .toast.toast-success { background: var(--success); }
+
+    /* Switch Checkbox */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Grid Helpers */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .muted { color: var(--on-surface-variant); font-size: 12px; }
+
+    /* ==========================================================================
+       8. Desktop 3-Pane Workspace (>= 1024px)
+       ========================================================================== */
+    @media (min-width: 1024px) {
+      .app-shell {
+        display: grid;
+        grid-template-columns: 240px 1fr 360px;
+        height: 100dvh;
+      }
+
+      .mobile-bottom-nav,
+      .mobile-focus-dock,
+      .mobile-only {
+        display: none !important;
+      }
+
+      .desktop-left-rail {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--surface-lowest);
+        border-right: 1px solid var(--outline-variant);
+        padding: 18px 14px;
+        overflow-y: auto;
+        gap: 16px;
+      }
+
+      .desktop-nav-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: var(--radius-pill);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--on-surface-variant);
+        transition: all 120ms ease;
+      }
+      .desktop-nav-btn:hover { background: var(--surface-low); color: var(--primary); }
+      .desktop-nav-btn.active { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-sm); }
+
+      .desktop-circle-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 12px;
+        border-radius: var(--radius-pill);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--on-surface-variant);
+        transition: all 120ms ease;
+      }
+      .desktop-circle-btn:hover { background: var(--surface-low); }
+      .desktop-circle-btn.active { background: var(--surface-container); color: var(--primary); }
+      .desktop-circle-btn.temp-circle { color: var(--secondary); }
+
+      .desktop-right-rail {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface-lowest);
+        border-left: 1px solid var(--outline-variant);
+        overflow-y: auto;
+        padding: 18px 16px;
+        gap: 14px;
+      }
+
+      .mobile-header {
+        padding: 12px 20px;
+      }
+      .mobile-header .brand-group {
+        display: none;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-sheet {
+        border-radius: var(--radius-xl);
+        max-height: 85dvh;
+      }
+
+      .scroll-view {
+        padding: 20px 28px;
+        max-width: 780px;
+        width: 100%;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Main Dual-Platform Shell -->
+  <div class="app-shell" id="app-shell">
+
+    <!-- ==================== DESKTOP LEFT RAIL (240px) ==================== -->
+    <aside class="desktop-left-rail" aria-label="桌面端导航栏">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <!-- Brand & Sync -->
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="row-between">
+            <h1 class="brand-title" style="font-size:26px;">星罗</h1>
+            <button type="button" class="sync-pill js-sync-pill" title="查看或同步 GitHub Gist">
+              <span class="sync-dot"></span>
+              <span class="js-sync-text">未配置同步</span>
+            </button>
+          </div>
+          <span class="mono muted js-gist-meta">离线本地库 · 单文件工作台</span>
+        </div>
+
+        <!-- Primary Nav -->
+        <nav style="display:flex; flex-direction:column; gap:4px;" aria-label="主导航">
+          <button type="button" class="desktop-nav-btn active" data-tab="graph">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M9.6 10.2 6.6 7.4M14.4 10.2l3-2.8M9.6 13.8l-3 2.8M14.4 13.8l3 2.8"/></svg>
+            <span>关系图谱</span>
+          </button>
+          <button type="button" class="desktop-nav-btn" data-tab="capture">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>双模流水账</span>
+          </button>
+          <button type="button" class="desktop-nav-btn" data-tab="directory">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.2"/><path d="M6.5 16c.6-1.7 4.4-1.7 5 0M14 9h4M14 13h4"/></svg>
+            <span>档案与反查</span>
+          </button>
+          <button type="button" class="desktop-nav-btn" data-tab="sync">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Gist 与备份</span>
+          </button>
+        </nav>
+
+        <!-- Desktop Circle Filters -->
+        <div style="border-top:1px solid var(--outline-variant); padding-top:12px; display:flex; flex-direction:column; gap:4px;">
+          <span class="muted" style="padding:0 10px 4px; font-weight:700;">群组与事件圈子</span>
+          <div id="desktop-circle-list" style="display:flex; flex-direction:column; gap:2px;"></div>
+        </div>
+      </div>
+
+      <!-- Desktop Bottom Quick Actions -->
+      <div style="border-top:1px solid var(--outline-variant); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn btn-secondary" style="width:100%;" id="desktop-quick-capture">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+          <span>粘贴流水账提取</span>
+        </button>
+        <button type="button" class="btn btn-outline" style="width:100%;" id="desktop-quick-temp">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>
+          <span>+ 临时建档</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== CENTER FLUID WORKSPACE ==================== -->
+    <div class="center-workspace">
+
+      <!-- One-time Demo Data Banner -->
+      <div id="demo-banner" class="demo-banner hidden">
+        <span>当前为体验数据，可自由点击试用</span>
+        <button type="button" id="clear-demo-btn" class="demo-banner-btn">一键清空，开始我的记录</button>
+      </div>
+
+      <!-- ---------- TAB 1: 关系图谱 ---------- -->
+      <section id="tab-graph" class="tab-view active" aria-label="关系图谱">
+        <header class="mobile-header">
+          <div class="header-top-row">
+            <div class="brand-group">
+              <h1 class="brand-title">星罗</h1>
+              <button type="button" class="sync-pill js-sync-pill">
+                <span class="sync-dot"></span>
+                <span class="js-sync-text">本地离线</span>
+              </button>
+            </div>
+            <!-- Graph Search (Desktop inline, Mobile below) -->
+            <div class="segmented-pill" role="group" aria-label="图谱视图模式">
+              <button type="button" class="segmented-btn" data-graph-mode="global">全局</button>
+              <button type="button" class="segmented-btn active" data-graph-mode="focus">局部聚焦</button>
+            </div>
+          </div>
+
+          <div class="searchbar">
+            <svg class="icon icon-sm" style="color:var(--on-surface-variant);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="graph-search-input" type="search" placeholder="搜人名、外号、或“老王提过谁”定位节点">
+            <button type="button" id="graph-search-clear" class="hidden" aria-label="清空" style="color:var(--outline); padding:4px;">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div id="mobile-circle-bar" class="chips-row no-scrollbar mobile-only"></div>
+        </header>
+
+        <!-- Interactive Graph Canvas -->
+        <div class="graph-viewport" id="graph-viewport">
+          <div class="graph-banner" id="graph-focus-banner">聚焦中心：我</div>
+
+          <div class="graph-zoom-controls">
+            <button type="button" class="btn-icon" id="zoom-in-btn" aria-label="放大">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button type="button" class="btn-icon" id="zoom-out-btn" aria-label="缩小">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+            </button>
+            <button type="button" class="btn-icon" id="zoom-reset-btn" aria-label="重置视角" style="color:var(--primary);">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/></svg>
+            </button>
+          </div>
+
+          <div class="graph-stage" id="graph-stage">
+            <svg class="graph-svg" id="graph-svg" viewBox="-2000 -2000 4000 4000"></svg>
+            <div id="graph-edges-labels"></div>
+            <div id="graph-nodes-layer"></div>
+          </div>
+
+          <div class="graph-fab-group">
+            <button type="button" class="btn btn-outline btn-sm" id="fab-temp-btn" style="box-shadow:var(--shadow-md); border-style:dashed; border-color:var(--secondary); color:var(--secondary);">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>
+              <span>临时建档</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="fab-capture-btn" style="box-shadow:var(--shadow-md);">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+              <span>记一笔</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Docked Bottom Focus Inspector Card -->
+        <div class="mobile-focus-dock" id="mobile-focus-dock">
+          <div class="dock-handle"></div>
+          <div id="mobile-dock-content"></div>
+        </div>
+      </section>
+
+      <!-- ---------- TAB 2: 双模流水账 ---------- -->
+      <section id="tab-capture" class="tab-view" aria-label="双模流水账">
+        <header class="mobile-header">
+          <div class="header-top-row">
+            <div class="brand-group">
+              <h1 class="brand-title">星罗</h1>
+              <button type="button" class="sync-pill js-sync-pill">
+                <span class="sync-dot"></span>
+                <span class="js-sync-text">本地离线</span>
+              </button>
+            </div>
+            <div class="segmented-pill" role="group" aria-label="流水账模式">
+              <button type="button" class="segmented-btn active" data-capture-mode="ai">AI 提取</button>
+              <button type="button" class="segmented-btn" data-capture-mode="touch">触屏划词</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="scroll-view">
+          <!-- Input Card -->
+          <div class="card">
+            <div class="row-between">
+              <div style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:15px;">
+                <svg class="icon" style="color:var(--primary);" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+                <span>语音大白话流水账</span>
+              </div>
+              <button type="button" class="chip" id="toggle-ai-config-btn" style="min-height:26px; padding:3px 10px;">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+                <span id="ai-config-status-label">配置 AI API</span>
+              </button>
+            </div>
+
+            <!-- Collapsible AI API Config -->
+            <div id="ai-config-panel" class="card-subtle hidden" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="row-between">
+                <span style="font-size:12px; font-weight:700; color:var(--primary);">纯前端直连大模型（兼容 OpenAI / DeepSeek）</span>
+                <span class="muted">仅存本机浏览器</span>
+              </div>
+              <div class="field">
+                <label for="ai-base-url">API 接口地址</label>
+                <input id="ai-base-url" type="url" class="input mono" style="font-size:12px;" placeholder="https://api.deepseek.com/v1/chat/completions">
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="ai-model">模型名称</label>
+                  <input id="ai-model" type="text" class="input mono" style="font-size:12px;" placeholder="deepseek-chat">
+                </div>
+                <div class="field">
+                  <label for="ai-api-key">API Key</label>
+                  <input id="ai-api-key" type="password" class="input mono" style="font-size:12px;" placeholder="sk-...">
+                </div>
+              </div>
+              <div class="row-between">
+                <span class="muted">不填 API Key 也可随时使用「触屏划词」离线录入</span>
+                <button type="button" class="btn btn-primary btn-sm" id="save-ai-config-btn">保存配置</button>
+              </div>
+            </div>
+
+            <textarea id="capture-textarea" class="textarea" rows="4" placeholder="直接用手机输入法语音转文字，或粘贴一段大白话。例如：昨晚跟老王在西门吃烧烤，他跟我说林小雨下个月要去深圳参加黑客松，另外老王还带了个戴黑框眼镜做工业设计的女生。"></textarea>
+
+            <div class="row-between">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input id="capture-date" type="date" class="input mono" style="width:auto; padding:5px 10px; font-size:12px;">
+                <span id="capture-char-count" class="mono muted">0 字</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="voice-dictate-btn">
+                <svg class="icon icon-sm" style="color:var(--secondary);" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+                <span id="voice-btn-label">语音转写</span>
+              </button>
+            </div>
+
+            <div id="ai-action-row" style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-primary" style="flex:1;" id="run-ai-extract-btn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                <span>AI 智能提取人物与时间线</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode A: AI Extraction Result Preview -->
+          <div id="capture-ai-panel" style="display:flex; flex-direction:column; gap:12px;">
+            <div id="ai-preview-container" class="hidden" style="display:flex; flex-direction:column; gap:12px;"></div>
+            <div id="ai-empty-hint" class="card-subtle muted" style="text-align:center; padding:18px;">
+              输入大白话后点击「AI 智能提取」，自动拆解人物、临时档案、关系连线与一手/二手近况。<br>无网络或未配置 API 时，可切换右上角「触屏划词」离线标记。
+            </div>
+          </div>
+
+          <!-- Mode B: Offline Touch Segmenter -->
+          <div id="capture-touch-panel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card">
+              <div class="row-between">
+                <span style="font-weight:700; font-size:14px;">离线触屏划词标记</span>
+                <button type="button" class="chip" id="toggle-merge-token-btn" style="min-height:26px; padding:3px 10px;">
+                  <span>合并相邻词：关</span>
+                </button>
+              </div>
+              <span class="muted">1. 先选下方角色标签 → 2. 点选词块标注（开启“合并相邻词”可把多个短词拼成一个外号，如“黑框”+“眼镜”+“女生”）</span>
+
+              <div class="row-wrap" id="touch-role-bar">
+                <button type="button" class="chip active" data-token-role="person">人物 / 当事人</button>
+                <button type="button" class="chip temp-chip" data-token-role="source">传播者 (谁说的)</button>
+                <button type="button" class="chip" data-token-role="relation">关系标签</button>
+                <button type="button" class="chip" data-token-role="circle">圈子 / 事件</button>
+              </div>
+
+              <div id="touch-token-cloud" class="token-cloud"></div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="touch-event-type">记录性质</label>
+                  <select id="touch-event-type" class="select">
+                    <option value="first">一手互动（我亲自见面/聊天）</option>
+                    <option value="second">二手近况（听别人说起）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="touch-temp-flag">未建档人物处理</label>
+                  <select id="touch-temp-flag" class="select">
+                    <option value="temp">自动建为临时档案</option>
+                    <option value="confirmed">直接建为正式档案</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="touch-summary-box" class="card-subtle" style="font-size:12px; display:flex; flex-direction:column; gap:4px;"></div>
+
+              <button type="button" class="btn btn-primary" style="width:100%;" id="commit-touch-btn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                <span>保存划词记录并同步</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- TAB 3: 档案库与多维反查 ---------- -->
+      <section id="tab-directory" class="tab-view" aria-label="档案库与多维反查">
+        <header class="mobile-header">
+          <div class="header-top-row">
+            <div class="brand-group">
+              <h1 class="brand-title">星罗</h1>
+              <button type="button" class="sync-pill js-sync-pill">
+                <span class="sync-dot"></span>
+                <span class="js-sync-text">本地离线</span>
+              </button>
+            </div>
+            <span class="badge badge-neutral mono" id="dir-stats-badge">0 人 · 0 条线索</span>
+          </div>
+
+          <div class="searchbar">
+            <svg class="icon icon-sm" style="color:var(--primary);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="dir-search-input" type="search" placeholder="搜人名、外号、特征、或“老王提过谁”">
+            <button type="button" id="dir-search-clear" class="hidden" aria-label="清空" style="color:var(--outline); padding:4px;">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="chips-row no-scrollbar" id="dir-dim-bar">
+            <button type="button" class="chip active" data-dim="all">全部维度</button>
+            <button type="button" class="chip" data-dim="source">传播者反查</button>
+            <button type="button" class="chip" data-dim="alias">外号/特征</button>
+            <button type="button" class="chip" data-dim="circle">圈子/事件</button>
+            <button type="button" class="chip temp-chip" data-dim="pending">仅临时档案</button>
+          </div>
+        </header>
+
+        <div class="scroll-view" id="dir-scroll-view">
+          <!-- Dynamic Quick Lookup Prompts -->
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <span class="muted" style="font-weight:700;">快捷反查</span>
+            <div class="row-wrap" id="dir-quick-prompts"></div>
+          </div>
+
+          <!-- Propagator Reverse Lookup Clues -->
+          <div id="dir-clues-section" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="row-between">
+              <span style="font-weight:700; font-size:14px;">情报链路与近况反查</span>
+              <span class="mono muted" id="dir-clues-count">0 条</span>
+            </div>
+            <div id="dir-clues-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <!-- People Directory -->
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="row-between">
+              <span style="font-weight:700; font-size:14px;">人物档案库</span>
+              <button type="button" class="btn btn-outline btn-sm" id="dir-add-person-btn">+ 新建人物</button>
+            </div>
+            <div id="dir-people-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- TAB 4: Gist 云同步与本地备份 ---------- -->
+      <section id="tab-sync" class="tab-view" aria-label="Gist 云同步与本地备份">
+        <header class="mobile-header">
+          <div class="header-top-row">
+            <div class="brand-group">
+              <h1 class="brand-title">星罗</h1>
+              <button type="button" class="sync-pill js-sync-pill">
+                <span class="sync-dot"></span>
+                <span class="js-sync-text">本地离线</span>
+              </button>
+            </div>
+            <span class="badge badge-tertiary">独立隔离空间</span>
+          </div>
+        </header>
+
+        <div class="scroll-view">
+          <!-- Gist Config Card -->
+          <div class="card">
+            <div class="row-between">
+              <div style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:15px;">
+                <svg class="icon" style="color:var(--primary);" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                <span>独立 GitHub Gist 云同步</span>
+              </div>
+              <span class="mono" id="sync-conn-status" style="font-size:12px; font-weight:700; color:var(--outline);">未连接</span>
+            </div>
+            <p class="muted" style="margin:0;">
+              数据仅读写专属私密文件 <span class="mono" style="color:var(--primary); font-weight:700;">xingluo-crm-v1.json</span>，与其他 Gist 应用 100% 物理隔离。Token 与 API Key 仅保存在本机浏览器，永不上传。
+            </p>
+
+            <div class="field">
+              <label for="gist-id-input">专属 Gist ID（留空可点下方“新建私密 Gist”自动生成）</label>
+              <input id="gist-id-input" type="text" class="input mono" style="font-size:13px;" placeholder="例如：8f3a9c4d21e0b77a91c04e2d">
+            </div>
+
+            <div class="field">
+              <label for="gist-token-input">GitHub Personal Access Token（仅需勾选 gist 权限）</label>
+              <div style="display:flex; gap:6px;">
+                <input id="gist-token-input" type="password" class="input mono" style="font-size:13px; flex:1;" placeholder="ghp_...">
+                <button type="button" class="btn-icon" id="toggle-token-vis" aria-label="显示或隐藏 Token" style="border-radius:var(--radius-md);">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
+              <button type="button" class="btn btn-primary" style="flex:1;" id="sync-now-btn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>保存并双向同步</span>
+              </button>
+              <button type="button" class="btn btn-outline" id="create-gist-btn">新建私密 Gist</button>
+            </div>
+
+            <div class="card-subtle row-between">
+              <span id="sync-snapshot-info" style="font-size:12px;">本地快照：0 位联系人 · 0 条时间线</span>
+              <span id="sync-last-time" class="mono muted">尚未同步</span>
+            </div>
+          </div>
+
+          <!-- Auto Sync Rules -->
+          <div class="card">
+            <span style="font-weight:700; font-size:15px;">多端自动同步策略</span>
+            <label class="switch-row">
+              <div>
+                <div style="font-weight:700; font-size:13px;">打开网页时自动拉取</div>
+                <div class="muted">手机与电脑切换时自动比对时间戳，防旧页面覆盖</div>
+              </div>
+              <input type="checkbox" id="auto-pull-check">
+            </label>
+            <div style="border-top:1px solid var(--outline-variant);"></div>
+            <label class="switch-row">
+              <div>
+                <div style="font-weight:700; font-size:13px;">建档或录入后自动推送</div>
+                <div class="muted">新增/修改人物或流水账后自动静默同步至云端</div>
+              </div>
+              <input type="checkbox" id="auto-push-check">
+            </label>
+          </div>
+
+          <!-- Local JSON Backup -->
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:15px;">
+              <svg class="icon" style="color:var(--primary);" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>本地 JSON 离线备份</span>
+            </div>
+            <p class="muted" style="margin:0;">随时将全部关系网与时间线导出为纯文本 JSON 文件，支持离线迁移与恢复。</p>
+            <div class="grid-2">
+              <button type="button" class="btn btn-outline" id="export-json-btn">导出 JSON</button>
+              <button type="button" class="btn btn-outline" id="import-json-btn">导入恢复</button>
+              <input type="file" id="import-json-file" accept=".json,application/json" class="hidden">
+            </div>
+            <div style="border-top:1px solid var(--outline-variant); padding-top:10px; margin-top:4px;">
+              <button type="button" class="btn btn-danger-outline btn-sm" style="width:100%;" id="clear-local-data-btn">清空本地所有数据（重置为空白库）</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Full-Screen Person Dossier Overlay -->
+      <div id="mobile-dossier-overlay" class="dossier-overlay hidden" aria-label="人物档案详情"></div>
+    </div>
+
+    <!-- ==================== DESKTOP RIGHT INSPECTOR RAIL (360px) ==================== -->
+    <aside class="desktop-right-rail" id="desktop-right-rail" aria-label="人物详情与时间线检查器"></aside>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="mobile-bottom-nav" aria-label="底部主导航">
+      <button type="button" class="nav-tab-btn active" data-tab="graph">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M9.6 10.2 6.6 7.4M14.4 10.2l3-2.8M9.6 13.8l-3 2.8M14.4 13.8l3 2.8"/></svg>
+        <span>图谱</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="capture">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>流水账</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="directory">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.2"/><path d="M6.5 16c.6-1.7 4.4-1.7 5 0M14 9h4M14 13h4"/></svg>
+        <span>档案库</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="sync">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <span>Gist备份</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Dynamic Modal / Bottom Sheet Container -->
+  <div id="modal-root" class="hidden"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ========================================================================
+       1. Constants & Storage Keys
+       ======================================================================== */
+    const DB_KEY = 'xingluo_db_v1';
+    const SETTINGS_KEY = 'xingluo_settings_v1';
+    const GIST_FILENAME = 'xingluo-crm-v1.json';
+
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const uid = (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+    const esc = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    /* ========================================================================
+       2. Demo Dataset & Empty Dataset Factory
+       ======================================================================== */
+    function createEmptyDB() {
+      return {
+        version: 1,
+        isDemo: false,
+        updatedAt: Date.now(),
+        people: [
+          { id: 'me', name: '我', alias: '本人', isTemp: false, traits: '关系网中心视角', circles: [], createdAt: Date.now() }
+        ],
+        edges: [],
+        events: []
+      };
+    }
+
+    function createDemoDB() {
+      const now = Date.now();
+      return {
+        version: 1,
+        isDemo: true,
+        updatedAt: now,
+        people: [
+          { id: 'me', name: '我', alias: '本人视角', isTemp: false, traits: '星罗关系网起点', circles: [], createdAt: now - 86400000 * 30 },
+          { id: 'p_wang', name: '老王', alias: '王志远', isTemp: false, traits: '发小，爱打羽毛球、吃烧烤', circles: ['周末羽毛球局'], createdAt: now - 86400000 * 25 },
+          { id: 'p_glasses', name: '老王带来的眼镜女生', alias: '眼镜女生', isTemp: true, traits: '黑框眼镜、工业设计、在南山硬件团队', circles: ['周末羽毛球局'], createdAt: now - 86400000 * 3 },
+          { id: 'p_lin', name: '林小雨', alias: '小雨', isTemp: false, traits: '硬件原型设计、熟悉供应链打样', circles: ['实验室同门'], createdAt: now - 86400000 * 20 },
+          { id: 'p_chen', name: '陈工', alias: '陈明远', isTemp: false, traits: '嵌入式硬件架构师、近期刚离职创业', circles: ['周末羽毛球局', '校友会'], createdAt: now - 86400000 * 15 },
+          { id: 'p_senior', name: '图书馆常遇见的学长', alias: '黑包学长', isTemp: true, traits: '常背黑色双肩包、隔壁视觉实验室', circles: ['实验室同门'], createdAt: now - 86400000 * 14 }
+        ],
+        edges: [
+          { id: 'e_1', source: 'me', target: 'p_wang', label: '发小', isTemp: false },
+          { id: 'e_2', source: 'p_wang', target: 'p_glasses', label: '带来了', isTemp: true },
+          { id: 'e_3', source: 'p_wang', target: 'p_lin', label: '前同事', isTemp: false },
+          { id: 'e_4', source: 'p_wang', target: 'p_chen', label: '校友', isTemp: false },
+          { id: 'e_5', source: 'p_lin', target: 'p_senior', label: '同门', isTemp: true },
+          { id: 'e_6', source: 'p_glasses', target: 'p_chen', label: '同场球友', isTemp: false }
+        ],
+        events: [
+          {
+            id: 'ev_1', type: 'first', date: '2026-12-06',
+            personIds: ['p_wang', 'p_glasses'], sourceId: null,
+            content: '周六西门羽毛球馆打球，老王带了一位戴黑框眼镜做工业设计的女生，说下周再约双打。',
+            location: '西门羽毛球馆', circle: '周末羽毛球局', createdAt: now - 86400000 * 2
+          },
+          {
+            id: 'ev_2', type: 'second', date: '2026-12-07',
+            personIds: ['p_lin'], sourceId: 'p_wang',
+            content: '昨晚西门吃烧烤时听老王说，她下个月要去深圳参加硬件黑客松，正在找结构工程师搭档。',
+            location: '西门烧烤', circle: '实验室同门', createdAt: now - 86400000 * 1
+          },
+          {
+            id: 'ev_3', type: 'second', date: '2026-12-07',
+            personIds: ['p_chen'], sourceId: 'p_wang',
+            content: '老王提到陈工刚从大厂离职，目前正在看独立硬件创业方向。',
+            location: '西门烧烤', circle: '校友会', createdAt: now - 86400000 * 1 + 1000
+          },
+          {
+            id: 'ev_4', type: 'first', date: '2026-11-19',
+            personIds: ['p_lin'], sourceId: null,
+            content: '在图书馆三楼碰面聊了半小时，她分享了之前做的 ESP32 电子墨水屏桌搭项目，还顺便提到了视觉实验室的学长。',
+            location: '图书馆三楼', circle: '实验室同门', createdAt: now - 86400000 * 19
+          },
+          {
+            id: 'ev_5', type: 'second', date: '2026-12-05',
+            personIds: ['p_glasses'], sourceId: 'p_wang',
+            content: '跟老王是前同事，目前在南山一家硬件团队负责外观结构，还没问真名。',
+            location: '', circle: '周末羽毛球局', createdAt: now - 86400000 * 3
+          },
+          {
+            id: 'ev_6', type: 'first', date: '2026-11-24',
+            personIds: ['p_senior'], sourceId: null,
+            content: '在三楼自习室借过一次电源转换器，林小雨说他好像是隔壁视觉实验室的。',
+            location: '图书馆三楼', circle: '实验室同门', createdAt: now - 86400000 * 14
+          }
+        ]
+      };
+    }
+
+    /* ========================================================================
+       3. Application State
+       ======================================================================== */
+    const state = {
+      db: null,
+      settings: {
+        gistId: '',
+        gistToken: '',
+        autoPull: true,
+        autoPush: true,
+        lastSyncedAt: null,
+        aiBaseUrl: 'https://api.deepseek.com/v1/chat/completions',
+        aiModel: 'deepseek-chat',
+        aiApiKey: ''
+      },
+      ui: {
+        activeTab: 'graph',
+        graphMode: 'focus', // 'focus' | 'global'
+        focusId: 'me',
+        selectedId: 'me',
+        circleFilter: 'all', // 'all' | 'pending' | circleName
+        graphQuery: '',
+        dirQuery: '',
+        dirDim: 'all',
+        dossierFilter: 'all', // 'all' | 'first' | 'second'
+        mobileDossierOpen: false,
+        captureMode: 'ai', // 'ai' | 'touch'
+        tokenRole: 'person', // 'person' | 'source' | 'relation' | 'circle'
+        mergeTokenMode: false,
+        mergeTokenFirstIdx: null,
+        tokens: [], // [{ text, role }]
+        aiDraft: null,
+        syncStatus: 'idle', // 'idle' | 'synced' | 'syncing' | 'error'
+        syncText: '本地离线'
+      },
+      graphTransform: {
+        x: 0,
+        y: 0,
+        scale: 1
+      },
+      globalPositions: {} // cached layout positions for global mode
+    };
+
+    /* ========================================================================
+       4. Persistence & Helpers
+       ======================================================================== */
+    function loadAll() {
+      try {
+        const rawSettings = localStorage.getItem(SETTINGS_KEY);
+        if (rawSettings) {
+          Object.assign(state.settings, JSON.parse(rawSettings));
+        }
+      } catch (e) { console.warn('Settings load failed:', e); }
+
+      try {
+        const rawDB = localStorage.getItem(DB_KEY);
+        if (rawDB) {
+          const parsed = JSON.parse(rawDB);
+          if (parsed && Array.isArray(parsed.people)) {
+            state.db = parsed;
+            ensureMeNode();
+          }
+        }
+      } catch (e) { console.warn('DB load failed:', e); }
+
+      if (!state.db) {
+        state.db = createDemoDB();
+        saveDBLocal(false);
+      }
+    }
+
+    function ensureMeNode() {
+      if (!state.db.people.some(p => p.id === 'me')) {
+        state.db.people.unshift({ id: 'me', name: '我', alias: '本人', isTemp: false, traits: '关系网中心视角', circles: [], createdAt: Date.now() });
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+      } catch (e) {
+        showToast('本机配置保存失败', 'error');
+      }
+    }
+
+    let autoPushTimer = null;
+    function saveDBLocal(triggerPush = true) {
+      state.db.updatedAt = Date.now();
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(state.db));
+      } catch (e) {
+        showToast('本地存储空间不足，请导出 JSON 备份', 'error');
+      }
+      if (triggerPush && state.settings.autoPush && state.settings.gistId && state.settings.gistToken) {
+        clearTimeout(autoPushTimer);
+        autoPushTimer = setTimeout(() => {
+          syncWithGist('push_auto');
+        }, 900);
+      }
+    }
+
+    function getPerson(id) {
+      return state.db.people.find(p => p.id === id) || null;
+    }
+
+    function getPersonLabel(p) {
+      if (!p) return '未知人物';
+      return p.alias && p.alias !== p.name && p.id !== 'me' ? `${p.name}（${p.alias}）` : p.name;
+    }
+
+    function getShortAvatar(p) {
+      if (!p) return '?';
+      if (p.id === 'me') return '我';
+      const base = p.name.replace(/^老王带来的/, '');
+      return base.length <= 3 ? base : base.slice(0, 2);
+    }
+
+    function getNeighbors(personId) {
+      const map = new Map();
+      state.db.edges.forEach(e => {
+        if (e.source === personId && e.target !== personId) {
+          map.set(e.target, e);
+        } else if (e.target === personId && e.source !== personId) {
+          map.set(e.source, e);
+        }
+      });
+      return map;
+    }
+
+    function getAllCircles() {
+      const counts = new Map();
+      state.db.people.forEach(p => {
+        (p.circles || []).forEach(c => {
+          if (c && c.trim()) counts.set(c.trim(), (counts.get(c.trim()) || 0) + 1);
+        });
+      });
+      return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+    }
+
+    function getPersonEvents(personId) {
+      return state.db.events
+        .filter(ev => ev.personIds.includes(personId) || ev.sourceId === personId)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function formatRelTime(ts) {
+      if (!ts) return '尚未同步';
+      const diff = Date.now() - ts;
+      if (diff < 60000) return '刚刚';
+      if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`;
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    /* ========================================================================
+       5. Toast & Custom Modal System (Zero alert/confirm)
+       ======================================================================== */
+    let toastTimer = null;
+    function showToast(msg, type = 'default') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `toast show ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2800);
+    }
+
+    function openModal({ title, bodyHtml, footerHtml, onMount }) {
+      const root = document.getElementById('modal-root');
+      root.className = 'modal-backdrop';
+      root.innerHTML = `
+        <div class="modal-sheet" role="dialog" aria-modal="true">
+          <div class="modal-header">
+            <h3 class="modal-title">${title}</h3>
+            <button type="button" class="btn-icon" id="modal-close-btn" aria-label="关闭" style="width:32px;height:32px;box-shadow:none;">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="modal-body">${bodyHtml}</div>
+          ${footerHtml ? `<div class="modal-footer">${footerHtml}</div>` : ''}
+        </div>
+      `;
+      root.querySelector('#modal-close-btn').addEventListener('click', closeModal);
+      root.addEventListener('click', (e) => {
+        if (e.target === root) closeModal();
+      });
+      if (onMount) onMount(root);
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.className = 'hidden';
+      root.innerHTML = '';
+    }
+
+    function openConfirmModal(title, message, confirmLabel, onConfirm, isDanger = false) {
+      openModal({
+        title: esc(title),
+        bodyHtml: `<p style="margin:0; color:var(--on-surface); line-height:1.6;">${esc(message)}</p>`,
+        footerHtml: `
+          <button type="button" class="btn btn-outline" style="flex:1;" id="confirm-cancel-btn">取消</button>
+          <button type="button" class="btn ${isDanger ? 'btn-secondary' : 'btn-primary'}" style="flex:1;" id="confirm-ok-btn">${esc(confirmLabel)}</button>
+        `,
+        onMount: (root) => {
+          root.querySelector('#confirm-cancel-btn').addEventListener('click', closeModal);
+          root.querySelector('#confirm-ok-btn').addEventListener('click', () => {
+            closeModal();
+            onConfirm();
+          });
+        }
+      });
+    }
+
+    /* ========================================================================
+       6. Graph Layout Engine (Radial Focus + Force-Directed Global)
+       ======================================================================== */
+    function computeFocusLayout(focusId) {
+      const isDesktop = window.innerWidth >= 1024;
+      const r1 = isDesktop ? 180 : 132;
+      const r2 = isDesktop ? 310 : 230;
+      const positions = {};
+      const hops = {};
+
+      positions[focusId] = { x: 0, y: 0 };
+      hops[focusId] = 0;
+
+      const hop1Map = getNeighbors(focusId);
+      const hop1Ids = Array.from(hop1Map.keys());
+      const hop1Angles = {};
+
+      hop1Ids.forEach((id, idx) => {
+        const angle = (idx / Math.max(1, hop1Ids.length)) * Math.PI * 2 - Math.PI / 2;
+        hop1Angles[id] = angle;
+        positions[id] = {
+          x: Math.cos(angle) * r1,
+          y: Math.sin(angle) * r1
+        };
+        hops[id] = 1;
+      });
+
+      // Collect 2-hop neighbors grouped by their 1-hop parent
+      const hop2List = [];
+      const seen = new Set([focusId, ...hop1Ids]);
+      hop1Ids.forEach(h1 => {
+        const n2 = getNeighbors(h1);
+        Array.from(n2.keys()).forEach(h2 => {
+          if (!seen.has(h2)) {
+            seen.add(h2);
+            hop2List.push({ id: h2, parentAngle: hop1Angles[h1] });
+            hops[h2] = 2;
+          }
+        });
+      });
+
+      // Spread 2-hop nodes cleanly on outer ring
+      hop2List.forEach((item, idx) => {
+        const spread = hop2List.length <= 6 ? 0.35 : 0.22;
+        const offset = ((idx % 3) - 1) * spread;
+        const angle = item.parentAngle + offset;
+        positions[item.id] = {
+          x: Math.cos(angle) * r2,
+          y: Math.sin(angle) * r2
+        };
+      });
+
+      // Resolve any 2-hop collisions
+      for (let iter = 0; iter < 15; iter++) {
+        for (let i = 0; i < hop2List.length; i++) {
+          for (let j = i + 1; j < hop2List.length; j++) {
+            const a = positions[hop2List[i].id];
+            const b = positions[hop2List[j].id];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const minDist = 96;
+            if (dist < minDist) {
+              const push = (minDist - dist) / 2;
+              const ux = dx / dist;
+              const uy = dy / dist;
+              a.x -= ux * push; a.y -= uy * push;
+              b.x += ux * push; b.y += uy * push;
+            }
+          }
+        }
+      }
+
+      return { positions, hops };
+    }
+
+    function computeGlobalLayout() {
+      const people = state.db.people;
+      const edges = state.db.edges;
+      const pos = {};
+      const vel = {};
+      const n = people.length;
+
+      // Deterministic initial circle
+      people.forEach((p, idx) => {
+        if (state.globalPositions[p.id]) {
+          pos[p.id] = { ...state.globalPositions[p.id] };
+        } else if (p.id === 'me') {
+          pos[p.id] = { x: 0, y: 0 };
+        } else {
+          const angle = (idx / Math.max(1, n)) * Math.PI * 2;
+          const r = 110 + (idx % 3) * 48;
+          pos[p.id] = { x: Math.cos(angle) * r, y: Math.sin(angle) * r };
+        }
+        vel[p.id] = { x: 0, y: 0 };
+      });
+
+      // Force-directed simulation (anti-overlap)
+      const repulsion = 24000;
+      const springLen = window.innerWidth >= 1024 ? 155 : 128;
+      const springK = 0.045;
+      const gravity = 0.018;
+
+      for (let step = 0; step < 90; step++) {
+        // Repulsion
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const a = people[i].id;
+            const b = people[j].id;
+            const dx = pos[b].x - pos[a].x;
+            const dy = pos[b].y - pos[a].y;
+            const distSq = dx * dx + dy * dy + 1;
+            const dist = Math.sqrt(distSq);
+            const force = repulsion / distSq;
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            vel[a].x -= fx; vel[a].y -= fy;
+            vel[b].x += fx; vel[b].y += fy;
+
+            // Hard anti-overlap barrier
+            if (dist < 108) {
+              const push = (108 - dist) * 0.25;
+              vel[a].x -= (dx / dist) * push;
+              vel[a].y -= (dy / dist) * push;
+              vel[b].x += (dx / dist) * push;
+              vel[b].y += (dy / dist) * push;
+            }
+          }
+        }
+
+        // Springs along edges
+        edges.forEach(e => {
+          if (!pos[e.source] || !pos[e.target]) return;
+          const dx = pos[e.target].x - pos[e.source].x;
+          const dy = pos[e.target].y - pos[e.source].y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const diff = dist - springLen;
+          const fx = (dx / dist) * diff * springK;
+          const fy = (dy / dist) * diff * springK;
+          vel[e.source].x += fx; vel[e.source].y += fy;
+          vel[e.target].x -= fx; vel[e.target].y -= fy;
+        });
+
+        // Gravity & integrate
+        people.forEach(p => {
+          vel[p.id].x -= pos[p.id].x * gravity;
+          vel[p.id].y -= pos[p.id].y * gravity;
+          pos[p.id].x += vel[p.id].x * 0.35;
+          pos[p.id].y += vel[p.id].y * 0.35;
+          vel[p.id].x *= 0.65;
+          vel[p.id].y *= 0.65;
+        });
+      }
+
+      // Re-center around 'me' or centroid
+      const anchor = pos[state.ui.focusId] || pos['me'] || { x: 0, y: 0 };
+      const ox = anchor.x;
+      const oy = anchor.y;
+      people.forEach(p => {
+        pos[p.id].x -= ox;
+        pos[p.id].y -= oy;
+      });
+
+      state.globalPositions = pos;
+      return { positions: pos, hops: {} };
+    }
+
+    function applyGraphTransform() {
+      const stage = document.getElementById('graph-stage');
+      const { x, y, scale } = state.graphTransform;
+      stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+
+    function resetGraphTransform() {
+      state.graphTransform = { x: 0, y: 0, scale: 1 };
+      applyGraphTransform();
+    }
+
+    /* ========================================================================
+       7. Search & Matching Logic (Fuzzy + Propagator Reverse Lookup)
+       ======================================================================== */
+    function matchPersonAgainstQuery(person, query) {
+      if (!query) return true;
+      const q = query.toLowerCase();
+      const hay = [
+        person.name,
+        person.alias,
+        person.traits,
+        ...(person.circles || [])
+      ].join(' ').toLowerCase();
+      if (hay.includes(q)) return true;
+
+      // Also match if any event involving this person or reported by this person matches
+      const relatedEvents = getPersonEvents(person.id);
+      return relatedEvents.some(ev => {
+        const src = ev.sourceId ? getPerson(ev.sourceId) : null;
+        const evHay = `${ev.content} ${ev.location || ''} ${ev.circle || ''} ${ev.date || ''} ${src ? src.name + ' ' + src.alias : ''}`.toLowerCase();
+        return evHay.includes(q);
+      });
+    }
+
+    function doesPersonMatchCircle(person, circleFilter) {
+      if (circleFilter === 'all') return true;
+      if (circleFilter === 'pending') return !!person.isTemp;
+      return (person.circles || []).includes(circleFilter);
+    }
+
+    /* ========================================================================
+       8. Render: Graph View
+       ======================================================================== */
+    function renderGraph() {
+      if (!getPerson(state.ui.focusId)) state.ui.focusId = 'me';
+      if (!getPerson(state.ui.selectedId)) state.ui.selectedId = state.ui.focusId;
+
+      const focusPerson = getPerson(state.ui.focusId);
+      const isFocus = state.ui.graphMode === 'focus';
+      const layout = isFocus ? computeFocusLayout(state.ui.focusId) : computeGlobalLayout();
+      const { positions, hops } = layout;
+
+      // Update Mode Buttons
+      document.querySelectorAll('[data-graph-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.graphMode === state.ui.graphMode);
+      });
+
+      // Banner
+      const hop1Count = getNeighbors(state.ui.focusId).size;
+      const banner = document.getElementById('graph-focus-banner');
+      banner.textContent = isFocus
+        ? `聚焦中心：${focusPerson.name}（1跳关联 ${hop1Count} 人）`
+        : `全局星图 · 共 ${state.db.people.length} 人 · ${state.db.edges.length} 条连线`;
+
+      const svgEl = document.getElementById('graph-svg');
+      const labelsEl = document.getElementById('graph-edges-labels');
+      const nodesEl = document.getElementById('graph-nodes-layer');
+
+      const visibleIds = new Set(Object.keys(positions));
+      const q = state.ui.graphQuery.trim();
+      const cFilter = state.ui.circleFilter;
+
+      // Render SVG Edges & Edge Pill Labels
+      let svgHtml = '';
+      let labelsHtml = '';
+      state.db.edges.forEach(edge => {
+        if (!visibleIds.has(edge.source) || !visibleIds.has(edge.target)) return;
+        const p1 = positions[edge.source];
+        const p2 = positions[edge.target];
+        const sPerson = getPerson(edge.source);
+        const tPerson = getPerson(edge.target);
+
+        const isDirectFocus = isFocus && (edge.source === state.ui.focusId || edge.target === state.ui.focusId);
+        const matchesFilter = (doesPersonMatchCircle(sPerson, cFilter) || doesPersonMatchCircle(tPerson, cFilter))
+          && (!q || matchPersonAgainstQuery(sPerson, q) || matchPersonAgainstQuery(tPerson, q));
+
+        let opacity = matchesFilter ? 1 : 0.16;
+        if (isFocus && !isDirectFocus && matchesFilter) opacity = 0.45;
+
+        const isTempEdge = edge.isTemp || sPerson?.isTemp || tPerson?.isTemp;
+        const stroke = isTempEdge ? '#AB3425' : (isDirectFocus || !isFocus ? '#1E3A5F' : '#9AA0AA');
+        const dash = isTempEdge ? 'stroke-dasharray="6 4"' : (isFocus && !isDirectFocus ? 'stroke-dasharray="3 3"' : '');
+        const width = isDirectFocus || !isFocus ? 2 : 1.5;
+
+        svgHtml += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${width}" ${dash} opacity="${opacity}" />`;
+
+        if (edge.label) {
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2;
+          labelsHtml += `<div class="edge-label-pill ${isTempEdge ? 'is-temp' : ''}" style="left:${mx.toFixed(1)}px; top:${my.toFixed(1)}px; opacity:${opacity};">${esc(edge.label)}</div>`;
+        }
+      });
+
+      svgEl.innerHTML = svgHtml;
+      labelsEl.innerHTML = labelsHtml;
+
+      // Render Nodes
+      let nodesHtml = '';
+      visibleIds.forEach(id => {
+        const p = getPerson(id);
+        if (!p) return;
+        const pos = positions[id];
+        const isCenter = isFocus && id === state.ui.focusId;
+        const isSelected = id === state.ui.selectedId;
+        const hop = hops[id];
+
+        const matchCircle = doesPersonMatchCircle(p, cFilter);
+        const matchSearch = !q || matchPersonAgainstQuery(p, q);
+        let opacity = (matchCircle && matchSearch) ? 1 : 0.2;
+        if (isFocus && hop === 2 && opacity === 1) opacity = 0.72;
+
+        const classes = [
+          'graph-node',
+          isCenter ? 'is-center' : '',
+          p.id === 'me' ? 'is-me' : '',
+          p.isTemp ? 'is-temp' : '',
+          isSelected ? 'is-selected' : ''
+        ].filter(Boolean).join(' ');
+
+        const captionText = p.isTemp
+          ? `${p.name} · 临时`
+          : (isCenter ? `聚焦 · ${p.name}` : p.name);
+
+        nodesHtml += `
+          <button type="button" class="${classes}" data-node-id="${esc(p.id)}" style="left:${pos.x.toFixed(1)}px; top:${pos.y.toFixed(1)}px; opacity:${opacity};">
+            <div class="node-avatar">
+              ${p.isTemp
+                ? `<svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>`
+                : `<span>${esc(getShortAvatar(p))}</span>`}
+            </div>
+            <span class="node-caption">${esc(captionText)}</span>
+          </button>
+        `;
+      });
+
+      nodesEl.innerHTML = nodesHtml;
+
+      // Bind node clicks (single click = inspect, double click = focus)
+      let lastTapId = null;
+      let lastTapTime = 0;
+      nodesEl.querySelectorAll('.graph-node').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.nodeId;
+          const now = Date.now();
+          if (lastTapId === id && now - lastTapTime < 350) {
+            // Double tap -> focus
+            focusPersonInGraph(id);
+            lastTapId = null;
+          } else {
+            state.ui.selectedId = id;
+            lastTapId = id;
+            lastTapTime = now;
+            renderGraphSelection();
+            renderInspectorPanels();
+          }
+        });
+      });
+
+      applyGraphTransform();
+      renderInspectorPanels();
+    }
+
+    function renderGraphSelection() {
+      document.querySelectorAll('.graph-node').forEach(el => {
+        el.classList.toggle('is-selected', el.dataset.nodeId === state.ui.selectedId);
+      });
+    }
+
+    function focusPersonInGraph(personId) {
+      if (!getPerson(personId)) return;
+      state.ui.focusId = personId;
+      state.ui.selectedId = personId;
+      state.ui.activeTab = 'graph';
+      state.ui.mobileDossierOpen = false;
+      resetGraphTransform();
+      renderAll();
+    }
+
+    /* ========================================================================
+       9. Render: Circle Filters (Mobile Chips + Desktop Rail)
+       ======================================================================== */
+    function renderCircleFilters() {
+      const circles = getAllCircles();
+      const tempCount = state.db.people.filter(p => p.isTemp).length;
+      const totalCount = state.db.people.length;
+
+      // Mobile Chips
+      const mobileBar = document.getElementById('mobile-circle-bar');
+      let mHtml = `<button type="button" class="chip ${state.ui.circleFilter === 'all' ? 'active' : ''}" data-circle-filter="all">全部脉络 (${totalCount})</button>`;
+      circles.forEach(([name, count]) => {
+        mHtml += `<button type="button" class="chip ${state.ui.circleFilter === name ? 'active' : ''}" data-circle-filter="${esc(name)}">${esc(name)} (${count})</button>`;
+      });
+      if (tempCount > 0) {
+        mHtml += `<button type="button" class="chip temp-chip ${state.ui.circleFilter === 'pending' ? 'active' : ''}" data-circle-filter="pending">待补全档案 (${tempCount})</button>`;
+      }
+      mobileBar.innerHTML = mHtml;
+
+      // Desktop Rail
+      const desktopList = document.getElementById('desktop-circle-list');
+      let dHtml = `
+        <button type="button" class="desktop-circle-btn ${state.ui.circleFilter === 'all' ? 'active' : ''}" data-circle-filter="all">
+          <span>全部脉络</span><span class="mono">${totalCount}</span>
+        </button>`;
+      circles.forEach(([name, count]) => {
+        dHtml += `
+          <button type="button" class="desktop-circle-btn ${state.ui.circleFilter === name ? 'active' : ''}" data-circle-filter="${esc(name)}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(name)}</span><span class="mono">${count}</span>
+          </button>`;
+      });
+      if (tempCount > 0) {
+        dHtml += `
+          <button type="button" class="desktop-circle-btn temp-circle ${state.ui.circleFilter === 'pending' ? 'active' : ''}" data-circle-filter="pending">
+            <span>待补全临时档案</span><span class="mono">${tempCount}</span>
+          </button>`;
+      }
+      desktopList.innerHTML = dHtml;
+
+      document.querySelectorAll('[data-circle-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ui.circleFilter = btn.dataset.circleFilter;
+          renderCircleFilters();
+          renderGraph();
+        });
+      });
+    }
+
+    /* ========================================================================
+       10. Render: Mobile Bottom Dock + Desktop Right Inspector + Mobile Dossier
+       ======================================================================== */
+    function renderInspectorPanels() {
+      const p = getPerson(state.ui.selectedId) || getPerson('me');
+      if (!p) return;
+
+      const neighbors = getNeighbors(p.id);
+      const events = getPersonEvents(p.id);
+      const latestEv = events[0];
+
+      // 1) Mobile Docked Compact Summary Card
+      const dock = document.getElementById('mobile-dock-content');
+      const latestSnippet = latestEv
+        ? (latestEv.type === 'second'
+            ? `<strong style="color:var(--secondary);">二手近况（${esc(getPerson(latestEv.sourceId)?.name || '未知来源')}）：</strong>${esc(latestEv.content)}`
+            : `<strong style="color:var(--primary);">一手互动：</strong>${esc(latestEv.content)}`)
+        : `<span class="muted">${esc(p.traits || '暂无互动或近况记录，点下方按钮记一笔。')}</span>`;
+
+      dock.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="row-between" style="align-items:flex-start;">
+            <div style="min-width:0;">
+              <div class="row-wrap">
+                <strong style="font-size:15px;">${esc(getPersonLabel(p))}</strong>
+                ${p.isTemp
+                  ? `<span class="badge badge-temp">临时档案</span>`
+                  : ((p.circles && p.circles[0]) ? `<span class="badge badge-tertiary">${esc(p.circles[0])}</span>` : '')}
+              </div>
+              <div class="muted" style="margin-top:2px;">关联 ${neighbors.size} 人 · ${events.length} 条时间线${p.traits ? ' · ' + esc(p.traits) : ''}</div>
+            </div>
+            ${latestEv ? `<span class="mono muted" style="flex-shrink:0;">${esc(latestEv.date || '')}</span>` : ''}
+          </div>
+
+          <div class="card-subtle" style="font-size:12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+            ${latestSnippet}
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="dock-open-dossier">查看完整档案与时间线</button>
+            ${p.id !== state.ui.focusId
+              ? `<button type="button" class="btn btn-outline btn-sm" id="dock-focus-btn">聚焦此人</button>`
+              : (p.isTemp
+                  ? `<button type="button" class="btn btn-secondary btn-sm" id="dock-merge-btn">补真名/合并</button>`
+                  : `<button type="button" class="btn btn-outline btn-sm" id="dock-add-ev-btn">+ 记近况</button>`)}
+          </div>
+        </div>
+      `;
+
+      dock.querySelector('#dock-open-dossier').addEventListener('click', () => openPersonDossier(p.id));
+      const dockFocus = dock.querySelector('#dock-focus-btn');
+      if (dockFocus) dockFocus.addEventListener('click', () => focusPersonInGraph(p.id));
+      const dockMerge = dock.querySelector('#dock-merge-btn');
+      if (dockMerge) dockMerge.addEventListener('click', () => openMergeModal(p.id));
+      const dockAddEv = dock.querySelector('#dock-add-ev-btn');
+      if (dockAddEv) dockAddEv.addEventListener('click', () => openEventModal(null, p.id));
+
+      // 2) Desktop Right Inspector Rail (Full Interactive Dossier)
+      const rightRail = document.getElementById('desktop-right-rail');
+      rightRail.innerHTML = buildDossierContentHtml(p, false);
+      bindDossierEvents(rightRail, p);
+
+      // 3) Mobile Dossier Overlay if open
+      const overlay = document.getElementById('mobile-dossier-overlay');
+      if (state.ui.mobileDossierOpen) {
+        overlay.classList.remove('hidden');
+        overlay.innerHTML = buildDossierContentHtml(p, true);
+        bindDossierEvents(overlay, p);
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function openPersonDossier(personId) {
+      state.ui.selectedId = personId;
+      state.ui.dossierFilter = 'all';
+      if (window.innerWidth < 1024) {
+        state.ui.mobileDossierOpen = true;
+      }
+      renderInspectorPanels();
+    }
+
+    function buildDossierContentHtml(p, isMobileOverlay) {
+      const neighbors = Array.from(getNeighbors(p.id).entries());
+      const allEvents = getPersonEvents(p.id);
+      const firstCount = allEvents.filter(e => e.type === 'first').length;
+      const secondCount = allEvents.filter(e => e.type === 'second').length;
+      const filteredEvents = allEvents.filter(e => state.ui.dossierFilter === 'all' || e.type === state.ui.dossierFilter);
+
+      const headerBar = isMobileOverlay ? `
+        <header class="mobile-header" style="flex-direction:row; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button type="button" class="btn-icon js-close-dossier" aria-label="返回" style="width:34px;height:34px;">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <strong style="font-size:17px; font-family:var(--font-serif); color:var(--primary);">人物档案</strong>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm js-focus-in-graph">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/></svg>
+            <span>聚焦图谱</span>
+          </button>
+        </header>
+      ` : '';
+
+      const innerHtml = `
+        <!-- Identity Card -->
+        <div class="card ${p.isTemp ? 'card-temp' : ''}" style="padding:14px;">
+          <div class="row-between" style="align-items:flex-start;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="node-avatar" style="width:44px; height:44px; flex-shrink:0; ${p.isTemp ? 'background:var(--secondary-container); color:var(--on-secondary-container); border:2px dashed var(--secondary);' : 'background:var(--primary); color:var(--on-primary);'}">
+                ${esc(getShortAvatar(p))}
+              </div>
+              <div style="min-width:0;">
+                <h2 style="margin:0; font-size:17px; font-family:var(--font-serif); color:var(--on-surface); word-break:break-word;">${esc(p.name)}</h2>
+                <div class="muted">${p.alias ? `别名：${esc(p.alias)}` : (p.isTemp ? '待补全真名' : '已确认档案')}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              ${!isMobileOverlay ? `<button type="button" class="btn-icon js-focus-in-graph" title="在图谱中聚焦" style="width:32px;height:32px;box-shadow:none;"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/></svg></button>` : ''}
+              <button type="button" class="btn-icon js-edit-person" title="编辑档案" style="width:32px;height:32px;box-shadow:none;">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          ${p.traits ? `<div style="font-size:13px; color:var(--on-surface-variant);">${esc(p.traits)}</div>` : ''}
+
+          <div class="row-wrap">
+            ${p.isTemp ? `<span class="badge badge-temp">临时档案</span>` : `<span class="badge badge-primary-soft">已确认</span>`}
+            ${(p.circles || []).map(c => `<span class="badge badge-tertiary">${esc(c)}</span>`).join('')}
+          </div>
+
+          ${p.isTemp ? `
+            <button type="button" class="btn btn-secondary btn-sm js-merge-person" style="width:100%;">
+              <span>补充真名 / 合并到已有档案</span>
+            </button>
+          ` : ''}
+
+          <div class="grid-2" style="border-top:1px solid var(--outline-variant); padding-top:10px;">
+            <div>
+              <div class="muted">一手互动</div>
+              <div class="mono" style="font-size:16px; font-weight:700; color:var(--primary);">${firstCount} 次</div>
+            </div>
+            <div>
+              <div class="muted">二手近况</div>
+              <div class="mono" style="font-size:16px; font-weight:700; color:var(--secondary);">${secondCount} 条</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connected People / Edges -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="row-between">
+            <strong style="font-size:13px;">直接关系连线 (${neighbors.length})</strong>
+            <button type="button" class="btn btn-outline btn-sm js-add-edge" style="min-height:26px; padding:2px 10px;">+ 添加关系</button>
+          </div>
+          ${neighbors.length === 0
+            ? `<div class="muted card-subtle">暂无连线，点右上角添加关系。</div>`
+            : `<div class="row-wrap">
+                ${neighbors.map(([nid, edge]) => {
+                  const np = getPerson(nid);
+                  if (!np) return '';
+                  return `
+                    <div style="display:inline-flex; align-items:center; gap:4px; padding:4px 8px 4px 10px; border-radius:var(--radius-pill); background:var(--surface-lowest); border:1px solid ${edge.isTemp ? 'var(--secondary)' : 'var(--outline-variant)'}; font-size:12px;">
+                      <button type="button" class="js-jump-person" data-pid="${esc(nid)}" style="font-weight:700; color:var(--primary);">${esc(np.name)}</button>
+                      <span class="muted">· ${esc(edge.label || '关联')}</span>
+                      <button type="button" class="js-del-edge" data-eid="${esc(edge.id)}" title="删除连线" style="color:var(--outline); padding:0 2px; line-height:1;">×</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>`}
+        </div>
+
+        <!-- Dual-Dimension Timeline -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="row-between" style="flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:13px;">双维度时间线</strong>
+            <div class="segmented-pill">
+              <button type="button" class="segmented-btn js-tl-filter ${state.ui.dossierFilter === 'all' ? 'active' : ''}" data-filter="all">全部(${allEvents.length})</button>
+              <button type="button" class="segmented-btn js-tl-filter ${state.ui.dossierFilter === 'first' ? 'active' : ''}" data-filter="first">一手(${firstCount})</button>
+              <button type="button" class="segmented-btn js-tl-filter ${state.ui.dossierFilter === 'second' ? 'active' : ''}" data-filter="second">二手(${secondCount})</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-sm js-add-event" style="width:100%;">
+            + 补充一手互动 / 听说近况
+          </button>
+
+          ${filteredEvents.length === 0
+            ? `<div class="muted card-subtle" style="text-align:center;">暂无相关时间线记录</div>`
+            : filteredEvents.map(ev => {
+                const src = ev.sourceId ? getPerson(ev.sourceId) : null;
+                const targets = ev.personIds.map(id => getPerson(id)?.name).filter(Boolean).join('、');
+                const isSecond = ev.type === 'second';
+                return `
+                  <article class="timeline-card ${isSecond ? 'type-second' : 'type-first'}">
+                    <div class="row-between">
+                      ${isSecond
+                        ? `<span class="badge badge-secondary-soft">二手近况 · 传播者：${esc(src ? src.name : '未指定')}</span>`
+                        : `<span class="badge badge-primary">一手互动 · 我 ↔ ${esc(targets || p.name)}</span>`}
+                      <span class="mono muted">${esc(ev.date || '')}</span>
+                    </div>
+                    <p style="margin:0; font-size:13px; color:var(--on-surface); white-space:pre-wrap;">${esc(ev.content)}</p>
+                    <div class="row-between" style="border-top:1px solid var(--surface-container); padding-top:6px;">
+                      <span class="muted">
+                        ${isSecond ? `信息链：${esc(src ? src.name : '?')} → 我` : (ev.location ? `地点：${esc(ev.location)}` : '直接记录')}
+                        ${ev.circle ? ` · ${esc(ev.circle)}` : ''}
+                      </span>
+                      <div style="display:flex; gap:8px;">
+                        <button type="button" class="muted js-edit-event" data-evid="${esc(ev.id)}" style="font-weight:700; color:var(--primary);">编辑</button>
+                        <button type="button" class="muted js-del-event" data-evid="${esc(ev.id)}" style="font-weight:700; color:var(--error);">删除</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+        </div>
+      `;
+
+      return isMobileOverlay
+        ? `${headerBar}<div class="scroll-view">${innerHtml}</div>`
+        : innerHtml;
+    }
+
+    function bindDossierEvents(container, p) {
+      const closeBtn = container.querySelector('.js-close-dossier');
+      if (closeBtn) closeBtn.addEventListener('click', () => {
+        state.ui.mobileDossierOpen = false;
+        renderInspectorPanels();
+      });
+
+      const focusBtn = container.querySelector('.js-focus-in-graph');
+      if (focusBtn) focusBtn.addEventListener('click', () => focusPersonInGraph(p.id));
+
+      const editBtn = container.querySelector('.js-edit-person');
+      if (editBtn) editBtn.addEventListener('click', () => openPersonModal(p.id));
+
+      const mergeBtn = container.querySelector('.js-merge-person');
+      if (mergeBtn) mergeBtn.addEventListener('click', () => openMergeModal(p.id));
+
+      const addEdgeBtn = container.querySelector('.js-add-edge');
+      if (addEdgeBtn) addEdgeBtn.addEventListener('click', () => openEdgeModal(p.id));
+
+      const addEvBtn = container.querySelector('.js-add-event');
+      if (addEvBtn) addEvBtn.addEventListener('click', () => openEventModal(null, p.id));
+
+      container.querySelectorAll('.js-jump-person').forEach(btn => {
+        btn.addEventListener('click', () => openPersonDossier(btn.dataset.pid));
+      });
+
+      container.querySelectorAll('.js-del-edge').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const eid = btn.dataset.eid;
+          openConfirmModal('删除关系连线', '确定要移除这条关系连线吗？（不会删除人物档案）', '确认删除', () => {
+            state.db.edges = state.db.edges.filter(e => e.id !== eid);
+            saveDBLocal();
+            renderAll();
+            showToast('已删除连线');
+          }, true);
+        });
+      });
+
+      container.querySelectorAll('.js-tl-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ui.dossierFilter = btn.dataset.filter;
+          renderInspectorPanels();
+        });
+      });
+
+      container.querySelectorAll('.js-edit-event').forEach(btn => {
+        btn.addEventListener('click', () => openEventModal(btn.dataset.evid, p.id));
+      });
+
+      container.querySelectorAll('.js-del-event').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const evid = btn.dataset.evid;
+          openConfirmModal('删除时间线记录', '确定要删除这条互动/近况记录吗？', '删除', () => {
+            state.db.events = state.db.events.filter(e => e.id !== evid);
+            saveDBLocal();
+            renderAll();
+            showToast('已删除记录');
+          }, true);
+        });
+      });
+    }
+
+    /* ========================================================================
+       11. Render: Directory & Multi-Dimensional Reverse Lookup
+       ======================================================================== */
+    function renderDirectory() {
+      const q = state.ui.dirQuery.trim().toLowerCase();
+      const dim = state.ui.dirDim;
+
+      document.getElementById('dir-stats-badge').textContent = `${state.db.people.length} 人 · ${state.db.events.length} 条线索`;
+      document.getElementById('dir-search-clear').classList.toggle('hidden', !q);
+
+      // Dynamic quick prompts
+      const promptsEl = document.getElementById('dir-quick-prompts');
+      const topSources = new Map();
+      state.db.events.forEach(ev => {
+        if (ev.sourceId) topSources.set(ev.sourceId, (topSources.get(ev.sourceId) || 0) + 1);
+      });
+      const promptItems = [];
+      Array.from(topSources.entries()).sort((a, b) => b[1] - a[1]).slice(0, 2).forEach(([sid]) => {
+        const sp = getPerson(sid);
+        if (sp) promptItems.push({ label: `${sp.name}提过谁`, query: sp.name, dim: 'source' });
+      });
+      const topCircle = getAllCircles()[0];
+      if (topCircle) promptItems.push({ label: topCircle[0], query: topCircle[0], dim: 'circle' });
+      if (state.db.people.some(p => p.isTemp)) promptItems.push({ label: '待补全临时档案', query: '', dim: 'pending' });
+
+      promptsEl.innerHTML = promptItems.map(it =>
+        `<button type="button" class="chip" data-q="${esc(it.query)}" data-d="${esc(it.dim)}" style="background:var(--tertiary-container); color:var(--on-tertiary-container); border:none;">${esc(it.label)}</button>`
+      ).join('') || `<span class="muted">记录更多近况后将自动生成快捷反查</span>`;
+
+      promptsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ui.dirQuery = btn.dataset.q;
+          state.ui.dirDim = btn.dataset.d;
+          document.getElementById('dir-search-input').value = state.ui.dirQuery;
+          updateDirDimButtons();
+          renderDirectory();
+        });
+      });
+
+      // 1) Filter Events / Reverse-Lookup Clues
+      const matchedEvents = state.db.events.filter(ev => {
+        const src = ev.sourceId ? getPerson(ev.sourceId) : null;
+        const targets = ev.personIds.map(id => getPerson(id)).filter(Boolean);
+        const hasTempTarget = targets.some(t => t.isTemp);
+
+        if (dim === 'source' && ev.type !== 'second') return false;
+        if (dim === 'pending' && !hasTempTarget) return false;
+        if (dim === 'circle' && !ev.circle) return false;
+        if (dim === 'alias' && !targets.some(t => t.alias || t.traits)) return false;
+
+        if (!q) return true;
+        const text = [
+          ev.content, ev.location, ev.circle, ev.date,
+          src ? `${src.name} ${src.alias}` : '',
+          ...targets.map(t => `${t.name} ${t.alias} ${t.traits}`)
+        ].join(' ').toLowerCase();
+        // Support natural phrasing like "老王提过" by stripping filler words
+        const cleanedQ = q.replace(/(上周|最近|之前|提过|说过|谁|的)/g, '').trim() || q;
+        return text.includes(q) || text.includes(cleanedQ);
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      document.getElementById('dir-clues-count').textContent = `${matchedEvents.length} 条匹配`;
+      const cluesList = document.getElementById('dir-clues-list');
+      cluesList.innerHTML = matchedEvents.length === 0
+        ? `<div class="muted card-subtle">没有匹配的情报时间线</div>`
+        : matchedEvents.slice(0, 20).map(ev => {
+            const src = ev.sourceId ? getPerson(ev.sourceId) : null;
+            const firstTarget = getPerson(ev.personIds[0]);
+            const targetNames = ev.personIds.map(id => getPerson(id)?.name).filter(Boolean).join('、') || '未关联人物';
+            const isTemp = firstTarget?.isTemp;
+            return `
+              <article class="card ${isTemp ? 'card-temp' : ''}" style="padding:12px 14px; gap:8px;">
+                <div class="row-between">
+                  <div class="row-wrap">
+                    ${ev.type === 'second'
+                      ? `<span class="badge badge-secondary-soft">二手近况</span>`
+                      : `<span class="badge badge-primary">一手互动</span>`}
+                    ${isTemp ? `<span class="badge badge-temp">临时档案</span>` : ''}
+                    <strong style="font-size:14px;">${esc(targetNames)}</strong>
+                  </div>
+                  <span class="mono muted">${esc(ev.date || '')}</span>
+                </div>
+                <p style="margin:0; font-size:13px; color:var(--on-surface-variant);">
+                  ${src ? `<strong style="color:var(--secondary);">传播者：${esc(src.name)}</strong> · ` : ''}${esc(ev.content)}
+                </p>
+                <div class="row-between" style="border-top:1px solid var(--surface-container); padding-top:8px;">
+                  <span class="muted">${ev.circle ? `圈子：${esc(ev.circle)}` : (ev.location ? `地点：${esc(ev.location)}` : '')}</span>
+                  <div style="display:flex; gap:6px;">
+                    ${firstTarget ? `<button type="button" class="btn btn-outline btn-sm js-dir-focus" data-pid="${esc(firstTarget.id)}" style="min-height:28px;">图谱聚焦</button>` : ''}
+                    ${firstTarget ? `<button type="button" class="btn btn-primary btn-sm js-dir-open" data-pid="${esc(firstTarget.id)}" style="min-height:28px;">看时间线</button>` : ''}
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+      // 2) Filter People Directory
+      const matchedPeople = state.db.people.filter(p => {
+        if (dim === 'pending' && !p.isTemp) return false;
+        if (dim === 'circle' && (!p.circles || p.circles.length === 0)) return false;
+        if (dim === 'source') {
+          // People who were mentioned by someone or introduced by someone
+          const hasSource = state.db.events.some(ev => ev.type === 'second' && (ev.personIds.includes(p.id) || ev.sourceId === p.id));
+          if (!hasSource && q === '') return false;
+        }
+        if (!q) return true;
+        const cleanedQ = q.replace(/(上周|最近|之前|提过|说过|谁|的)/g, '').trim() || q;
+        return matchPersonAgainstQuery(p, q) || matchPersonAgainstQuery(p, cleanedQ);
+      });
+
+      const peopleList = document.getElementById('dir-people-list');
+      peopleList.innerHTML = matchedPeople.length === 0
+        ? `<div class="muted card-subtle">没有匹配的人物档案</div>`
+        : matchedPeople.map(p => {
+            const evCount = getPersonEvents(p.id).length;
+            const nCount = getNeighbors(p.id).size;
+            return `
+              <div class="card ${p.isTemp ? 'card-temp' : ''}" style="padding:12px 14px; gap:8px;">
+                <div class="row-between">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <div class="node-avatar" style="width:38px; height:38px; font-size:12px; flex-shrink:0; ${p.isTemp ? 'background:var(--secondary-container); color:var(--on-secondary-container); border:1.5px dashed var(--secondary);' : ''}">${esc(getShortAvatar(p))}</div>
+                    <div style="min-width:0;">
+                      <div class="row-wrap">
+                        <strong style="font-size:14px;">${esc(getPersonLabel(p))}</strong>
+                        ${p.isTemp ? `<span class="badge badge-temp">临时</span>` : ''}
+                      </div>
+                      <div class="muted" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.traits || `关联 ${nCount} 人 · ${evCount} 条记录`)}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-shrink:0;">
+                    ${p.isTemp ? `<button type="button" class="btn btn-secondary btn-sm js-dir-merge" data-pid="${esc(p.id)}" style="min-height:28px;">合并/补名</button>` : ''}
+                    <button type="button" class="btn btn-outline btn-sm js-dir-open" data-pid="${esc(p.id)}" style="min-height:28px;">详情</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      document.querySelectorAll('.js-dir-focus').forEach(btn => btn.addEventListener('click', () => focusPersonInGraph(btn.dataset.pid)));
+      document.querySelectorAll('.js-dir-open').forEach(btn => btn.addEventListener('click', () => openPersonDossier(btn.dataset.pid)));
+      document.querySelectorAll('.js-dir-merge').forEach(btn => btn.addEventListener('click', () => openMergeModal(btn.dataset.pid)));
+    }
+
+    function updateDirDimButtons() {
+      document.querySelectorAll('#dir-dim-bar .chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.dim === state.ui.dirDim);
+      });
+    }
+
+    /* ========================================================================
+       12. Dual-Mode Capture: AI Extraction & Offline Touch Segmenter
+       ======================================================================== */
+    function initCaptureDefaults() {
+      const dateInput = document.getElementById('capture-date');
+      if (!dateInput.value) dateInput.value = todayStr();
+      document.getElementById('ai-base-url').value = state.settings.aiBaseUrl || 'https://api.deepseek.com/v1/chat/completions';
+      document.getElementById('ai-model').value = state.settings.aiModel || 'deepseek-chat';
+      document.getElementById('ai-api-key').value = state.settings.aiApiKey || '';
+      document.getElementById('ai-config-status-label').textContent = state.settings.aiApiKey ? `${state.settings.aiModel || 'AI'} 已就绪` : '配置 AI API';
+    }
+
+    function segmentChineseText(text) {
+      const cleaned = text.trim();
+      if (!cleaned) return [];
+      const rawTokens = [];
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' });
+        for (const seg of segmenter.segment(cleaned)) {
+          const t = seg.segment.trim();
+          if (t && !/^[，。！？、；：“”‘’（）().,!?;:\s]+$/.test(t)) {
+            rawTokens.push(t);
+          }
+        }
+      } else {
+        // Fallback splitter
+        const parts = cleaned.split(/[，。！？、；：\s,.;!?]+/).filter(Boolean);
+        parts.forEach(p => rawTokens.push(p));
+      }
+      return rawTokens.map(text => ({ text, role: null }));
+    }
+
+    function rebuildTouchTokens() {
+      const text = document.getElementById('capture-textarea').value;
+      state.ui.tokens = segmentChineseText(text);
+      state.ui.mergeTokenFirstIdx = null;
+      // Auto-highlight existing person names for convenience
+      const knownNames = state.db.people.filter(p => p.id !== 'me').flatMap(p => [p.name, p.alias].filter(Boolean));
+      state.ui.tokens.forEach(tok => {
+        if (knownNames.includes(tok.text)) tok.role = 'person';
+      });
+      renderTouchTokens();
+    }
+
+    function renderTouchTokens() {
+      const cloud = document.getElementById('touch-token-cloud');
+      if (state.ui.tokens.length === 0) {
+        cloud.innerHTML = `<span class="muted">请先在上方输入框写入或语音输入一段话，系统会自动切分成可点选词块。</span>`;
+      } else {
+        cloud.innerHTML = state.ui.tokens.map((tok, idx) => {
+          const roleClass = tok.role ? `role-${tok.role}` : '';
+          const mergeClass = state.ui.mergeTokenFirstIdx === idx ? 'merge-selected' : '';
+          const tagHint = tok.role === 'person' ? '人' : tok.role === 'source' ? '源' : tok.role === 'relation' ? '关' : tok.role === 'circle' ? '圈' : '';
+          return `<button type="button" class="word-token ${roleClass} ${mergeClass}" data-idx="${idx}">${esc(tok.text)}${tagHint ? `<span style="font-size:10px;opacity:0.85;">(${tagHint})</span>` : ''}</button>`;
+        }).join('');
+
+        cloud.querySelectorAll('.word-token').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            if (state.ui.mergeTokenMode) {
+              if (state.ui.mergeTokenFirstIdx === null) {
+                state.ui.mergeTokenFirstIdx = idx;
+              } else if (state.ui.mergeTokenFirstIdx === idx) {
+                state.ui.mergeTokenFirstIdx = null;
+              } else {
+                const start = Math.min(state.ui.mergeTokenFirstIdx, idx);
+                const end = Math.max(state.ui.mergeTokenFirstIdx, idx);
+                const mergedText = state.ui.tokens.slice(start, end + 1).map(t => t.text).join('');
+                const mergedRole = state.ui.tokens[start].role || state.ui.tokenRole;
+                state.ui.tokens.splice(start, end - start + 1, { text: mergedText, role: mergedRole });
+                state.ui.mergeTokenFirstIdx = null;
+                showToast(`已合并为「${mergedText}」`);
+              }
+            } else {
+              const cur = state.ui.tokens[idx];
+              cur.role = cur.role === state.ui.tokenRole ? null : state.ui.tokenRole;
+            }
+            renderTouchTokens();
+          });
+        });
+      }
+
+      // Render Live Summary
+      const persons = [...new Set(state.ui.tokens.filter(t => t.role === 'person').map(t => t.text))];
+      const sources = [...new Set(state.ui.tokens.filter(t => t.role === 'source').map(t => t.text))];
+      const rels = [...new Set(state.ui.tokens.filter(t => t.role === 'relation').map(t => t.text))];
+      const circles = [...new Set(state.ui.tokens.filter(t => t.role === 'circle').map(t => t.text))];
+
+      // Auto-switch event type if a source is tagged
+      if (sources.length > 0) {
+        document.getElementById('touch-event-type').value = 'second';
+      }
+
+      document.getElementById('touch-summary-box').innerHTML = `
+        <div><strong>当事人：</strong>${persons.length ? esc(persons.join('、')) : '<span class="muted">未标记</span>'}</div>
+        <div><strong>传播者（消息来源）：</strong>${sources.length ? esc(sources.join('、')) : '<span class="muted">无（默认为一手互动）</span>'}</div>
+        <div><strong>关系 / 圈子：</strong>${rels.length ? `关系[${esc(rels.join('、'))}] ` : ''}${circles.length ? `圈子[${esc(circles.join('、'))}]` : (!rels.length ? '<span class="muted">无</span>' : '')}</div>
+      `;
+    }
+
+    function findOrCreatePersonByName(name, isTemp = true, traits = '', circles = []) {
+      const clean = name.trim();
+      if (!clean) return null;
+      if (clean === '我' || clean === '本人') return getPerson('me');
+      let existing = state.db.people.find(p => p.name === clean || p.alias === clean);
+      if (existing) {
+        if (circles.length) {
+          existing.circles = [...new Set([...(existing.circles || []), ...circles])];
+        }
+        return existing;
+      }
+      const newP = {
+        id: uid('p'),
+        name: clean,
+        alias: '',
+        isTemp: !!isTemp,
+        traits: traits || '',
+        circles: [...new Set(circles.filter(Boolean))],
+        createdAt: Date.now()
+      };
+      state.db.people.push(newP);
+      return newP;
+    }
+
+    function ensureEdge(sourceId, targetId, label = '关联', isTemp = false) {
+      if (!sourceId || !targetId || sourceId === targetId) return;
+      const exists = state.db.edges.find(e =>
+        (e.source === sourceId && e.target === targetId) ||
+        (e.source === targetId && e.target === sourceId)
+      );
+      if (exists) {
+        if (label && label !== '关联') exists.label = label;
+        return;
+      }
+      state.db.edges.push({ id: uid('e'), source: sourceId, target: targetId, label: label || '关联', isTemp: !!isTemp });
+    }
+
+    function commitTouchCapture() {
+      const text = document.getElementById('capture-textarea').value.trim();
+      if (!text) return showToast('请先输入流水账内容', 'error');
+
+      const date = document.getElementById('capture-date').value || todayStr();
+      const evType = document.getElementById('touch-event-type').value;
+      const newAsTemp = document.getElementById('touch-temp-flag').value === 'temp';
+
+      const personNames = [...new Set(state.ui.tokens.filter(t => t.role === 'person').map(t => t.text))];
+      const sourceNames = [...new Set(state.ui.tokens.filter(t => t.role === 'source').map(t => t.text))];
+      const relLabels = [...new Set(state.ui.tokens.filter(t => t.role === 'relation').map(t => t.text))];
+      const circleNames = [...new Set(state.ui.tokens.filter(t => t.role === 'circle').map(t => t.text))];
+
+      if (personNames.length === 0 && sourceNames.length === 0) {
+        return showToast('请至少点选标记一个「人物」或「传播者」', 'error');
+      }
+
+      const sourcePerson = sourceNames[0] ? findOrCreatePersonByName(sourceNames[0], newAsTemp, '', circleNames) : null;
+      const targetPeople = personNames.map(n => findOrCreatePersonByName(n, newAsTemp, '', circleNames)).filter(Boolean);
+
+      // Connect edges
+      const relLabel = relLabels[0] || (sourcePerson ? '提及/引入' : '认识');
+      if (sourcePerson) {
+        ensureEdge('me', sourcePerson.id, '熟人', sourcePerson.isTemp);
+        targetPeople.forEach(tp => {
+          if (tp.id !== sourcePerson.id) ensureEdge(sourcePerson.id, tp.id, relLabel, tp.isTemp);
+        });
+      } else {
+        targetPeople.forEach(tp => ensureEdge('me', tp.id, relLabel, tp.isTemp));
+      }
+
+      const personIds = targetPeople.length ? targetPeople.map(p => p.id) : [sourcePerson.id];
+      state.db.events.unshift({
+        id: uid('ev'),
+        type: sourcePerson ? 'second' : evType,
+        date,
+        personIds,
+        sourceId: sourcePerson ? sourcePerson.id : null,
+        content: text,
+        location: '',
+        circle: circleNames[0] || '',
+        createdAt: Date.now()
+      });
+
+      saveDBLocal();
+      document.getElementById('capture-textarea').value = '';
+      document.getElementById('capture-char-count').textContent = '0 字';
+      state.ui.tokens = [];
+      renderAll();
+      showToast('已入库并更新关系图谱', 'success');
+    }
+
+    async function runAIExtraction() {
+      const text = document.getElementById('capture-textarea').value.trim();
+      if (!text) return showToast('请先输入或粘贴流水账内容', 'error');
+      if (!state.settings.aiApiKey) {
+        document.getElementById('ai-config-panel').classList.remove('hidden');
+        return showToast('请先填写大模型 API Key，或切换到「触屏划词」离线使用', 'error');
+      }
+
+      const btn = document.getElementById('run-ai-extract-btn');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>正在调用 AI 智能拆解...</span>`;
+
+      const existingNames = state.db.people.filter(p => p.id !== 'me').map(p => p.alias ? `${p.name}(${p.alias})` : p.name);
+      const dateStr = document.getElementById('capture-date').value || todayStr();
+
+      const systemPrompt = `你是个人关系网(Personal CRM)结构化助手。请将用户的中文流水账拆解为严格合法的 JSON（不要输出 Markdown 代码块，只输出纯 JSON）。
+已有联系人名单：${existingNames.join('、') || '暂无'}（如果文中提到的人与已有联系人匹配，请优先使用已有名字）。
+JSON 结构如下：
+{
+  "people": [
+    { "name": "称呼或姓名", "alias": "别名/真名(选填)", "isTemp": true或false(若只是特征描述如'眼镜女生'则为true), "traits": "特征/职业/地点", "circles": ["圈子或事件名"] }
+  ],
+  "relations": [
+    { "from": "人名A(本人请写'我')", "to": "人名B", "label": "关系词(如发小/带来了/前同事)", "isTemp": true或false }
+  ],
+  "events": [
+    { "type": "first"(我亲自见面聊天) 或 "second"(听别人说起), "date": "${dateStr}", "people": ["当事人名"], "source": "传播者人名(first时为null)", "content": "精炼后的近况摘要", "location": "地点(选填)", "circle": "所属圈子/饭局(选填)" }
+  ]
+}`;
+
+      try {
+        const res = await fetch(state.settings.aiBaseUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${state.settings.aiApiKey}`
+          },
+          body: JSON.stringify({
+            model: state.settings.aiModel || 'deepseek-chat',
+            temperature: 0.2,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: text }
+            ]
+          })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        }
+
+        const data = await res.json();
+        let content = data.choices?.[0]?.message?.content || '';
+        content = content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(content);
+
+        state.ui.aiDraft = {
+          people: (parsed.people || []).map(p => ({ ...p, checked: true })),
+          relations: (parsed.relations || []).map(r => ({ ...r, checked: true })),
+          events: (parsed.events || []).map(e => ({ ...e, checked: true }))
+        };
+        renderAIPreview();
+        showToast('AI 提取完成，请确认后入库', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(`AI 提取失败：${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+
+    function renderAIPreview() {
+      const container = document.getElementById('ai-preview-container');
+      const hint = document.getElementById('ai-empty-hint');
+      const draft = state.ui.aiDraft;
+
+      if (!draft) {
+        container.classList.add('hidden');
+        hint.classList.remove('hidden');
+        return;
+      }
+      hint.classList.add('hidden');
+      container.classList.remove('hidden');
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="row-between">
+            <strong style="color:var(--primary);">AI 结构化提取预览（可勾选微调）</strong>
+            <span class="badge badge-tertiary">${draft.people.length} 人 · ${draft.events.length} 条时间线</span>
+          </div>
+
+          <!-- People -->
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <span class="muted" style="font-weight:700;">识别人物</span>
+            ${draft.people.map((p, i) => `
+              <label class="card-subtle row-between" style="cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <input type="checkbox" class="js-ai-p-chk" data-i="${i}" ${p.checked ? 'checked' : ''} style="accent-color:var(--primary);">
+                  <div style="min-width:0;">
+                    <div class="row-wrap">
+                      <strong>${esc(p.name)}</strong>
+                      ${p.isTemp ? `<span class="badge badge-temp">新建临时档案</span>` : `<span class="badge badge-primary-soft">人物</span>`}
+                    </div>
+                    ${p.traits ? `<div class="muted">${esc(p.traits)}</div>` : ''}
+                  </div>
+                </div>
+              </label>
+            `).join('') || '<span class="muted">无新增人物</span>'}
+          </div>
+
+          <!-- Relations -->
+          ${draft.relations.length ? `
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <span class="muted" style="font-weight:700;">关系连线</span>
+            ${draft.relations.map((r, i) => `
+              <label class="card-subtle" style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
+                <input type="checkbox" class="js-ai-r-chk" data-i="${i}" ${r.checked ? 'checked' : ''} style="accent-color:var(--primary);">
+                <span>${esc(r.from)} — <strong style="color:var(--secondary);">${esc(r.label)}</strong> → ${esc(r.to)}</span>
+              </label>
+            `).join('')}
+          </div>` : ''}
+
+          <!-- Events -->
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <span class="muted" style="font-weight:700;">双维度时间线拆解</span>
+            ${draft.events.map((ev, i) => `
+              <label class="card-subtle" style="display:flex; flex-direction:column; gap:5px; cursor:pointer;">
+                <div class="row-between">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" class="js-ai-e-chk" data-i="${i}" ${ev.checked ? 'checked' : ''} style="accent-color:var(--primary);">
+                    ${ev.type === 'second'
+                      ? `<span class="badge badge-secondary-soft">二手近况 · 传播者：${esc(ev.source || '未知')}</span>`
+                      : `<span class="badge badge-primary">一手互动</span>`}
+                  </div>
+                  <span class="mono muted">${esc(ev.date || '')}</span>
+                </div>
+                <div style="font-size:13px;">指向：<strong>${esc((ev.people || []).join('、'))}</strong> — ${esc(ev.content)}</div>
+              </label>
+            `).join('') || '<span class="muted">无时间线</span>'}
+          </div>
+
+          <div style="display:flex; gap:8px; padding-top:4px;">
+            <button type="button" class="btn btn-outline" id="discard-ai-btn">丢弃</button>
+            <button type="button" class="btn btn-primary" style="flex:1;" id="commit-ai-btn">确认入库并同步</button>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.js-ai-p-chk').forEach(c => c.addEventListener('change', () => draft.people[c.dataset.i].checked = c.checked));
+      container.querySelectorAll('.js-ai-r-chk').forEach(c => c.addEventListener('change', () => draft.relations[c.dataset.i].checked = c.checked));
+      container.querySelectorAll('.js-ai-e-chk').forEach(c => c.addEventListener('change', () => draft.events[c.dataset.i].checked = c.checked));
+
+      container.querySelector('#discard-ai-btn').addEventListener('click', () => {
+        state.ui.aiDraft = null;
+        renderAIPreview();
+      });
+
+      container.querySelector('#commit-ai-btn').addEventListener('click', () => {
+        // 1. People
+        draft.people.filter(p => p.checked).forEach(p => {
+          const obj = findOrCreatePersonByName(p.name, p.isTemp, p.traits, p.circles || []);
+          if (obj && p.alias && !obj.alias) obj.alias = p.alias;
+          if (obj && p.traits && !obj.traits) obj.traits = p.traits;
+        });
+
+        // 2. Relations
+        draft.relations.filter(r => r.checked).forEach(r => {
+          const fromP = findOrCreatePersonByName(r.from, false);
+          const toP = findOrCreatePersonByName(r.to, r.isTemp);
+          if (fromP && toP) ensureEdge(fromP.id, toP.id, r.label, r.isTemp);
+        });
+
+        // 3. Events
+        draft.events.filter(e => e.checked).forEach(ev => {
+          const pIds = (ev.people || []).map(n => findOrCreatePersonByName(n, true)?.id).filter(Boolean);
+          const srcId = ev.type === 'second' && ev.source ? findOrCreatePersonByName(ev.source, false)?.id : null;
+          if (pIds.length === 0 && srcId) pIds.push(srcId);
+          if (pIds.length > 0) {
+            state.db.events.unshift({
+              id: uid('ev'),
+              type: ev.type === 'second' ? 'second' : 'first',
+              date: ev.date || todayStr(),
+              personIds: pIds,
+              sourceId: srcId,
+              content: ev.content || '',
+              location: ev.location || '',
+              circle: ev.circle || '',
+              createdAt: Date.now()
+            });
+          }
+        });
+
+        saveDBLocal();
+        state.ui.aiDraft = null;
+        document.getElementById('capture-textarea').value = '';
+        document.getElementById('capture-char-count').textContent = '0 字';
+        renderAIPreview();
+        renderAll();
+        showToast('AI 提取内容已全部入库', 'success');
+      });
+    }
+
+    /* ========================================================================
+       13. Modals: Create/Edit Person, Merge Profile, Add Edge, Add/Edit Event
+       ======================================================================== */
+    function openPersonModal(personId = null, defaultTemp = false) {
+      const editing = personId ? getPerson(personId) : null;
+      const isTempInit = editing ? editing.isTemp : defaultTemp;
+      const existingCircles = getAllCircles().map(c => c[0]);
+      const otherPeople = state.db.people.filter(p => !editing || p.id !== editing.id);
+
+      openModal({
+        title: editing ? `编辑档案 · ${esc(editing.name)}` : (defaultTemp ? '模糊人物 · 临时建档' : '新建人物档案'),
+        bodyHtml: `
+          <div class="field">
+            <label for="m-p-name">${isTempInit ? '外号或特征代称（必填）' : '姓名 / 常用称呼（必填）'}</label>
+            <input id="m-p-name" class="input" value="${esc(editing?.name || '')}" placeholder="例如：老王带来的眼镜女生 / 张伟">
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="m-p-alias">真名 / 别名（选填）</label>
+              <input id="m-p-alias" class="input" value="${esc(editing?.alias || '')}" placeholder="例如：王志远">
+            </div>
+            <div class="field">
+              <label for="m-p-status">档案状态</label>
+              <select id="m-p-status" class="select" ${editing?.id === 'me' ? 'disabled' : ''}>
+                <option value="confirmed" ${!isTempInit ? 'selected' : ''}>正式档案</option>
+                <option value="temp" ${isTempInit ? 'selected' : ''}>临时档案（待补全）</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-p-traits">外貌 / 职业 / 记忆锚点</label>
+            <input id="m-p-traits" class="input" value="${esc(editing?.traits || '')}" placeholder="黑框眼镜、工业设计、在成都做装修">
+          </div>
+          <div class="field">
+            <label for="m-p-circles">所属圈子 / 群组（用逗号分隔）</label>
+            <input id="m-p-circles" class="input" value="${esc((editing?.circles || []).join('，'))}" placeholder="周末羽毛球局，实验室同门">
+            ${existingCircles.length ? `<div class="row-wrap" style="margin-top:4px;">${existingCircles.map(c => `<button type="button" class="chip js-pick-circle" data-c="${esc(c)}" style="min-height:24px;padding:2px 8px;font-size:11px;">+ ${esc(c)}</button>`).join('')}</div>` : ''}
+          </div>
+          ${!editing ? `
+          <div class="grid-2" style="border-top:1px solid var(--outline-variant); padding-top:10px;">
+            <div class="field">
+              <label for="m-p-ref">引入人 / 关联对象</label>
+              <select id="m-p-ref" class="select">
+                ${otherPeople.map(op => `<option value="${esc(op.id)}" ${op.id === state.ui.selectedId ? 'selected' : ''}>${esc(op.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-p-rel">连线关系标签</label>
+              <input id="m-p-rel" class="input" value="${defaultTemp ? '带来了' : '认识'}" placeholder="发小 / 前同事 / 带来了">
+            </div>
+          </div>` : ''}
+        `,
+        footerHtml: `
+          ${editing && editing.id !== 'me' ? `<button type="button" class="btn btn-danger-outline" id="m-p-del">删除</button>` : ''}
+          <button type="button" class="btn btn-primary" style="flex:1;" id="m-p-save">${editing ? '保存修改' : '保存并连线到图谱'}</button>
+        `,
+        onMount: (root) => {
+          root.querySelectorAll('.js-pick-circle').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const inp = root.querySelector('#m-p-circles');
+              const cur = inp.value.split(/[，,]/).map(s => s.trim()).filter(Boolean);
+              if (!cur.includes(btn.dataset.c)) {
+                cur.push(btn.dataset.c);
+                inp.value = cur.join('，');
+              }
+            });
+          });
+
+          const delBtn = root.querySelector('#m-p-del');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              openConfirmModal('删除人物档案', `确定要彻底删除「${editing.name}」及其所有连线吗？`, '确认删除', () => {
+                state.db.people = state.db.people.filter(p => p.id !== editing.id);
+                state.db.edges = state.db.edges.filter(e => e.source !== editing.id && e.target !== editing.id);
+                state.db.events.forEach(ev => {
+                  ev.personIds = ev.personIds.filter(id => id !== editing.id);
+                  if (ev.sourceId === editing.id) ev.sourceId = null;
+                });
+                state.ui.selectedId = 'me';
+                state.ui.focusId = 'me';
+                state.ui.mobileDossierOpen = false;
+                saveDBLocal();
+                renderAll();
+                showToast('已删除人物档案');
+              }, true);
+            });
+          }
+
+          root.querySelector('#m-p-save').addEventListener('click', () => {
+            const name = root.querySelector('#m-p-name').value.trim();
+            if (!name) return showToast('请输入姓名或外号', 'error');
+            const alias = root.querySelector('#m-p-alias').value.trim();
+            const isTemp = root.querySelector('#m-p-status').value === 'temp';
+            const traits = root.querySelector('#m-p-traits').value.trim();
+            const circles = [...new Set(root.querySelector('#m-p-circles').value.split(/[，,]/).map(s => s.trim()).filter(Boolean))];
+
+            if (editing) {
+              editing.name = name;
+              editing.alias = alias;
+              if (editing.id !== 'me') editing.isTemp = isTemp;
+              editing.traits = traits;
+              editing.circles = circles;
+              showToast('档案已更新', 'success');
+            } else {
+              const newP = { id: uid('p'), name, alias, isTemp, traits, circles, createdAt: Date.now() };
+              state.db.people.push(newP);
+              const refId = root.querySelector('#m-p-ref').value;
+              const relLabel = root.querySelector('#m-p-rel').value.trim() || '关联';
+              if (refId) ensureEdge(refId, newP.id, relLabel, isTemp);
+              state.ui.selectedId = newP.id;
+              showToast(`已创建「${name}」并连线`, 'success');
+            }
+            closeModal();
+            saveDBLocal();
+            renderAll();
+          });
+        }
+      });
+    }
+
+    function openMergeModal(tempId) {
+      const tempP = getPerson(tempId);
+      if (!tempP) return;
+      const targets = state.db.people.filter(p => p.id !== tempId && p.id !== 'me');
+
+      openModal({
+        title: `补全真名 / 合并档案`,
+        bodyHtml: `
+          <div class="card-subtle">当前临时档案：<strong>${esc(tempP.name)}</strong></div>
+
+          <div class="field">
+            <label for="m-merge-mode">操作方式</label>
+            <select id="m-merge-mode" class="select">
+              <option value="rename">方式一：直接补充真名（转为正式档案）</option>
+              ${targets.length ? `<option value="merge">方式二：合并到已有联系人（迁移全部连线与时间线）</option>` : ''}
+            </select>
+          </div>
+
+          <div id="m-rename-box" class="field">
+            <label for="m-new-realname">正式姓名</label>
+            <input id="m-new-realname" class="input" placeholder="输入真名，原代称将自动保留为别名">
+          </div>
+
+          <div id="m-merge-box" class="field hidden">
+            <label for="m-merge-target">选择要合并到的目标人物</label>
+            <select id="m-merge-target" class="select">
+              ${targets.map(t => `<option value="${esc(t.id)}">${esc(getPersonLabel(t))}</option>`).join('')}
+            </select>
+            <span class="muted">合并后，所有连线、圈子与时间线都将自动归入目标人物名下，临时节点会被清理。</span>
+          </div>
+        `,
+        footerHtml: `
+          <button type="button" class="btn btn-outline" id="m-merge-cancel">取消</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" id="m-merge-confirm">确认执行</button>
+        `,
+        onMount: (root) => {
+          const modeSel = root.querySelector('#m-merge-mode');
+          const renameBox = root.querySelector('#m-rename-box');
+          const mergeBox = root.querySelector('#m-merge-box');
+
+          modeSel.addEventListener('change', () => {
+            const isMerge = modeSel.value === 'merge';
+            renameBox.classList.toggle('hidden', isMerge);
+            mergeBox.classList.toggle('hidden', !isMerge);
+          });
+
+          root.querySelector('#m-merge-cancel').addEventListener('click', closeModal);
+          root.querySelector('#m-merge-confirm').addEventListener('click', () => {
+            if (modeSel.value === 'rename') {
+              const realName = root.querySelector('#m-new-realname').value.trim();
+              if (!realName) return showToast('请输入正式姓名', 'error');
+              if (!tempP.alias) tempP.alias = tempP.name;
+              tempP.name = realName;
+              tempP.isTemp = false;
+              state.db.edges.forEach(e => {
+                if (e.source === tempP.id || e.target === tempP.id) e.isTemp = false;
+              });
+              closeModal();
+              saveDBLocal();
+              renderAll();
+              showToast(`已将档案确认为「${realName}」`, 'success');
+            } else {
+              const targetId = root.querySelector('#m-merge-target').value;
+              const targetP = getPerson(targetId);
+              if (!targetP) return;
+
+              // Merge metadata
+              targetP.circles = [...new Set([...(targetP.circles || []), ...(tempP.circles || [])])];
+              if (tempP.traits) {
+                targetP.traits = targetP.traits ? `${targetP.traits}；${tempP.traits}` : tempP.traits;
+              }
+              if (!targetP.alias) targetP.alias = tempP.name;
+
+              // Migrate edges (avoid self-loops & duplicates)
+              const nextEdges = [];
+              state.db.edges.forEach(e => {
+                const s = e.source === tempId ? targetId : e.source;
+                const t = e.target === tempId ? targetId : e.target;
+                if (s === t) return;
+                const dup = nextEdges.some(ne => (ne.source === s && ne.target === t) || (ne.source === t && ne.target === s));
+                if (!dup) nextEdges.push({ ...e, source: s, target: t, isTemp: false });
+              });
+              state.db.edges = nextEdges;
+
+              // Migrate events
+              state.db.events.forEach(ev => {
+                ev.personIds = [...new Set(ev.personIds.map(id => id === tempId ? targetId : id))];
+                if (ev.sourceId === tempId) ev.sourceId = targetId;
+              });
+
+              // Remove temp node
+              state.db.people = state.db.people.filter(p => p.id !== tempId);
+              state.ui.selectedId = targetId;
+              if (state.ui.focusId === tempId) state.ui.focusId = targetId;
+
+              closeModal();
+              saveDBLocal();
+              renderAll();
+              showToast(`已合并到「${targetP.name}」名下`, 'success');
+            }
+          });
+        }
+      });
+    }
+
+    function openEdgeModal(fromId) {
+      const fromP = getPerson(fromId);
+      const others = state.db.people.filter(p => p.id !== fromId);
+      if (others.length === 0) return showToast('请先新建其他人物档案', 'error');
+
+      openModal({
+        title: `为「${esc(fromP.name)}」添加关系连线`,
+        bodyHtml: `
+          <div class="field">
+            <label for="m-edge-target">关联对象</label>
+            <select id="m-edge-target" class="select">
+              ${others.map(o => `<option value="${esc(o.id)}">${esc(getPersonLabel(o))}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label for="m-edge-label">关系标签</label>
+            <input id="m-edge-label" class="input" placeholder="如：发小、夫妻、前同事、引荐人">
+            <div class="row-wrap" style="margin-top:4px;">
+              ${['同事', '前同事', '朋友', '发小', '夫妻', '亲戚', '校友', '引荐人', '球友'].map(l => `<button type="button" class="chip js-pick-rel" data-l="${l}" style="min-height:24px;padding:2px 8px;font-size:11px;">${l}</button>`).join('')}
+            </div>
+          </div>
+        `,
+        footerHtml: `<button type="button" class="btn btn-primary" style="width:100%;" id="m-edge-save">保存连线</button>`,
+        onMount: (root) => {
+          root.querySelectorAll('.js-pick-rel').forEach(btn => {
+            btn.addEventListener('click', () => { root.querySelector('#m-edge-label').value = btn.dataset.l; });
+          });
+          root.querySelector('#m-edge-save').addEventListener('click', () => {
+            const targetId = root.querySelector('#m-edge-target').value;
+            const label = root.querySelector('#m-edge-label').value.trim() || '关联';
+            ensureEdge(fromId, targetId, label, false);
+            closeModal();
+            saveDBLocal();
+            renderAll();
+            showToast('关系连线已添加', 'success');
+          });
+        }
+      });
+    }
+
+    function openEventModal(eventId = null, defaultPersonId = null) {
+      const editing = eventId ? state.db.events.find(e => e.id === eventId) : null;
+      const peopleNoMe = state.db.people.filter(p => p.id !== 'me');
+      const initPersonId = editing ? editing.personIds[0] : (defaultPersonId !== 'me' ? defaultPersonId : (peopleNoMe[0]?.id || 'me'));
+
+      openModal({
+        title: editing ? '编辑时间线记录' : '补充一手互动 / 听说近况',
+        bodyHtml: `
+          <div class="grid-2">
+            <div class="field">
+              <label for="m-ev-type">记录维度</label>
+              <select id="m-ev-type" class="select">
+                <option value="first" ${!editing || editing.type === 'first' ? 'selected' : ''}>一手互动（直接见面/聊天）</option>
+                <option value="second" ${editing?.type === 'second' ? 'selected' : ''}>二手近况（听别人说起）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-ev-date">日期</label>
+              <input id="m-ev-date" type="date" class="input mono" value="${esc(editing?.date || todayStr())}">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="m-ev-person">当事人</label>
+              <select id="m-ev-person" class="select">
+                ${state.db.people.map(p => `<option value="${esc(p.id)}" ${p.id === initPersonId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" id="m-ev-source-wrap">
+              <label for="m-ev-source">传播者（谁告诉你的）</label>
+              <select id="m-ev-source" class="select">
+                <option value="">-- 请选择 --</option>
+                ${peopleNoMe.map(p => `<option value="${esc(p.id)}" ${editing?.sourceId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-ev-content">聊了什么 / 发生了什么</label>
+            <textarea id="m-ev-content" class="textarea" rows="3" placeholder="记录关键信息、近况变化或见面细节...">${esc(editing?.content || '')}</textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="m-ev-loc">地点 / 场合（选填）</label>
+              <input id="m-ev-loc" class="input" value="${esc(editing?.location || '')}" placeholder="西门烧烤 / 微信聊天">
+            </div>
+            <div class="field">
+              <label for="m-ev-circle">关联圈子（选填）</label>
+              <input id="m-ev-circle" class="input" value="${esc(editing?.circle || '')}" placeholder="周末羽毛球局">
+            </div>
+          </div>
+        `,
+        footerHtml: `<button type="button" class="btn btn-primary" style="width:100%;" id="m-ev-save">保存记录</button>`,
+        onMount: (root) => {
+          const typeSel = root.querySelector('#m-ev-type');
+          const srcWrap = root.querySelector('#m-ev-source-wrap');
+          const syncSrcVis = () => {
+            srcWrap.style.opacity = typeSel.value === 'second' ? '1' : '0.45';
+          };
+          syncSrcVis();
+          typeSel.addEventListener('change', syncSrcVis);
+
+          root.querySelector('#m-ev-save').addEventListener('click', () => {
+            const type = typeSel.value;
+            const date = root.querySelector('#m-ev-date').value || todayStr();
+            const personId = root.querySelector('#m-ev-person').value;
+            const sourceId = type === 'second' ? (root.querySelector('#m-ev-source').value || null) : null;
+            const content = root.querySelector('#m-ev-content').value.trim();
+            const location = root.querySelector('#m-ev-loc').value.trim();
+            const circle = root.querySelector('#m-ev-circle').value.trim();
+
+            if (!content) return showToast('请填写记录内容', 'error');
+
+            if (editing) {
+              editing.type = type;
+              editing.date = date;
+              editing.personIds = [personId];
+              editing.sourceId = sourceId;
+              editing.content = content;
+              editing.location = location;
+              editing.circle = circle;
+            } else {
+              state.db.events.unshift({
+                id: uid('ev'),
+                type, date,
+                personIds: [personId],
+                sourceId, content, location, circle,
+                createdAt: Date.now()
+              });
+            }
+            closeModal();
+            saveDBLocal();
+            renderAll();
+            showToast('时间线已保存', 'success');
+          });
+        }
+      });
+    }
+
+    /* ========================================================================
+       14. Isolated GitHub Gist Cloud Sync & Local JSON Backup
+       ======================================================================== */
+    function updateSyncUI() {
+      const hasConfig = !!(state.settings.gistId && state.settings.gistToken);
+      let status = state.ui.syncStatus;
+      let text = state.ui.syncText;
+
+      if (status === 'idle') {
+        if (hasConfig) {
+          status = 'synced';
+          text = state.settings.lastSyncedAt ? `已同步 · ${formatRelTime(state.settings.lastSyncedAt)}` : 'Gist 已配置';
+        } else {
+          text = '本地离线';
+        }
+      }
+
+      document.querySelectorAll('.js-sync-pill').forEach(pill => {
+        pill.className = `sync-pill js-sync-pill ${status}`;
+        pill.querySelector('.js-sync-text').textContent = text;
+      });
+
+      document.querySelectorAll('.js-gist-meta').forEach(el => {
+        el.textContent = hasConfig ? `gist:${state.settings.gistId.slice(0, 8)} · 独立隔离` : '离线本地库 · 单文件工作台';
+      });
+
+      document.getElementById('sync-conn-status').textContent = hasConfig ? '已配置' : '未连接';
+      document.getElementById('sync-conn-status').style.color = hasConfig ? 'var(--success)' : 'var(--outline)';
+      document.getElementById('sync-snapshot-info').textContent = `本地快照：${state.db.people.length} 位联系人 · ${state.db.events.length} 条时间线`;
+      document.getElementById('sync-last-time').textContent = formatRelTime(state.settings.lastSyncedAt);
+    }
+
+    function setSyncState(status, text) {
+      state.ui.syncStatus = status;
+      state.ui.syncText = text;
+      updateSyncUI();
+    }
+
+    async function createNewGist() {
+      const token = document.getElementById('gist-token-input').value.trim();
+      if (!token) return showToast('请先填写 GitHub Token（需勾选 gist 权限）', 'error');
+      state.settings.gistToken = token;
+      saveSettings();
+
+      setSyncState('syncing', '正在新建 Gist...');
+      try {
+        const res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            description: '星罗 (Xingluo) 个人关系网与情报备忘录数据',
+            public: false,
+            files: {
+              [GIST_FILENAME]: { content: JSON.stringify(state.db, null, 2) }
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.settings.gistId = data.id;
+        state.settings.lastSyncedAt = Date.now();
+        document.getElementById('gist-id-input').value = data.id;
+        saveSettings();
+        setSyncState('synced', '已创建并同步');
+        showToast(`已创建独立私密 Gist（${data.id.slice(0, 8)}）`, 'success');
+      } catch (err) {
+        setSyncState('error', '创建失败');
+        showToast(`新建 Gist 失败：${err.message}`, 'error');
+      }
+    }
+
+    async function pushToGist() {
+      const { gistId, gistToken } = state.settings;
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${gistToken}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(state.db, null, 2) }
+          }
+        })
+      });
+      if (!res.ok) throw new Error(`推送失败 HTTP ${res.status}`);
+      state.settings.lastSyncedAt = Date.now();
+      saveSettings();
+      setSyncState('synced', 'Gist 已同步');
+    }
+
+    async function syncWithGist(mode = 'manual') {
+      const gistId = state.settings.gistId.trim();
+      const gistToken = state.settings.gistToken.trim();
+      if (!gistId || !gistToken) {
+        if (mode === 'manual') showToast('请先填写 Gist ID 和 GitHub Token', 'error');
+        return;
+      }
+
+      setSyncState('syncing', '同步中...');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+          headers: {
+            'Authorization': `Bearer ${gistToken}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`拉取失败 HTTP ${res.status}`);
+        const gist = await res.json();
+        const fileObj = gist.files && gist.files[GIST_FILENAME];
+
+        if (!fileObj || !fileObj.content) {
+          // Remote file doesn't exist yet -> push local
+          await pushToGist();
+          if (mode === 'manual') showToast('已初始化云端文件并同步', 'success');
+          return;
+        }
+
+        const remoteDB = JSON.parse(fileObj.content);
+        const remoteTs = Number(remoteDB.updatedAt || 0);
+        const localTs = Number(state.db.updatedAt || 0);
+
+        // If local is still demo data and remote has real data -> automatically pull remote!
+        if (state.db.isDemo && !remoteDB.isDemo) {
+          state.db = remoteDB;
+          ensureMeNode();
+          saveDBLocal(false);
+          state.settings.lastSyncedAt = Date.now();
+          saveSettings();
+          setSyncState('synced', '已拉取云端');
+          renderAll();
+          showToast('已拉取云端数据，体验数据已自动替换', 'success');
+          return;
+        }
+
+        if (mode === 'pull_auto') {
+          if (remoteTs > localTs) {
+            state.db = remoteDB;
+            ensureMeNode();
+            saveDBLocal(false);
+            state.settings.lastSyncedAt = Date.now();
+            saveSettings();
+            setSyncState('synced', '已拉取最新');
+            renderAll();
+            showToast('已从 Gist 自动拉取最新数据', 'success');
+          } else {
+            state.settings.lastSyncedAt = Date.now();
+            saveSettings();
+            setSyncState('synced', '已是最新');
+          }
+          return;
+        }
+
+        if (mode === 'push_auto') {
+          if (remoteTs > localTs) {
+            setSyncState('error', '发现云端冲突');
+            openSyncConflictModal(remoteDB);
+          } else {
+            await pushToGist();
+          }
+          return;
+        }
+
+        // Manual two-way sync
+        if (remoteTs === localTs) {
+          state.settings.lastSyncedAt = Date.now();
+          saveSettings();
+          setSyncState('synced', '已对齐');
+          showToast('云端与本地数据已完全一致', 'success');
+        } else if (remoteTs > localTs && localTs > (state.settings.lastSyncedAt || 0)) {
+          // Both sides changed -> conflict modal
+          setSyncState('error', '需处理冲突');
+          openSyncConflictModal(remoteDB);
+        } else if (remoteTs > localTs) {
+          state.db = remoteDB;
+          ensureMeNode();
+          saveDBLocal(false);
+          state.settings.lastSyncedAt = Date.now();
+          saveSettings();
+          setSyncState('synced', '已拉取最新');
+          renderAll();
+          showToast('已拉取云端最新快照', 'success');
+        } else {
+          await pushToGist();
+          showToast('已将本地最新数据推送至 Gist', 'success');
+        }
+      } catch (err) {
+        console.error(err);
+        setSyncState('error', '同步异常');
+        if (mode === 'manual') showToast(`Gist 同步失败：${err.message}`, 'error');
+      }
+    }
+
+    function openSyncConflictModal(remoteDB) {
+      openModal({
+        title: '检测到双端数据时间冲突',
+        bodyHtml: `
+          <p style="margin:0;">另一台设备似乎更新了云端 Gist，请选择保留哪一端的数据：</p>
+          <div class="card-subtle" style="font-size:12px; display:flex; flex-direction:column; gap:4px;">
+            <div><strong>云端快照：</strong>${remoteDB.people?.length || 0} 人 · ${remoteDB.events?.length || 0} 条记录（更新于 ${new Date(remoteDB.updatedAt).toLocaleString()}）</div>
+            <div><strong>当前本机：</strong>${state.db.people.length} 人 · ${state.db.events.length} 条记录（更新于 ${new Date(state.db.updatedAt).toLocaleString()}）</div>
+          </div>
+        `,
+        footerHtml: `
+          <button type="button" class="btn btn-outline" style="flex:1;" id="conflict-pull">拉取云端覆盖本地</button>
+          <button type="button" class="btn btn-secondary" style="flex:1;" id="conflict-push">强制推送覆盖云端</button>
+        `,
+        onMount: (root) => {
+          root.querySelector('#conflict-pull').addEventListener('click', () => {
+            state.db = remoteDB;
+            ensureMeNode();
+            saveDBLocal(false);
+            state.settings.lastSyncedAt = Date.now();
+            saveSettings();
+            closeModal();
+            setSyncState('synced', '已拉取云端');
+            renderAll();
+            showToast('已拉取云端数据覆盖本地', 'success');
+          });
+          root.querySelector('#conflict-push').addEventListener('click', async () => {
+            closeModal();
+            setSyncState('syncing', '强制推送中...');
+            try {
+              await pushToGist();
+              showToast('已强制推送本地数据至云端', 'success');
+            } catch (e) {
+              setSyncState('error', '推送失败');
+              showToast(e.message, 'error');
+            }
+          });
+        }
+      });
+    }
+
+    /* ========================================================================
+       15. Master Render & Tab Switching
+       ======================================================================== */
+    function switchTab(tabName) {
+      state.ui.activeTab = tabName;
+      state.ui.mobileDossierOpen = false;
+
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === `tab-${tabName}`));
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+
+      if (tabName === 'graph') renderGraph();
+      if (tabName === 'directory') renderDirectory();
+      if (tabName === 'capture' && state.ui.captureMode === 'touch') rebuildTouchTokens();
+      if (tabName === 'sync') updateSyncUI();
+      renderInspectorPanels();
+    }
+
+    function renderDemoBanner() {
+      document.getElementById('demo-banner').classList.toggle('hidden', !state.db.isDemo);
+    }
+
+    function renderAll() {
+      renderDemoBanner();
+      renderCircleFilters();
+      renderGraph();
+      renderDirectory();
+      updateSyncUI();
+    }
+
+    /* ========================================================================
+       16. Pan & Two-Finger Pinch-to-Zoom on Graph Viewport
+       ======================================================================== */
+    function initGraphGestures() {
+      const vp = document.getElementById('graph-viewport');
+      const pointers = new Map();
+      let lastCenter = null;
+      let lastPinchDist = null;
+
+      vp.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        vp.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          lastCenter = { x: e.clientX, y: e.clientY };
+        } else if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        }
+      });
+
+      vp.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1 && lastCenter) {
+          const dx = e.clientX - lastCenter.x;
+          const dy = e.clientY - lastCenter.y;
+          state.graphTransform.x += dx;
+          state.graphTransform.y += dy;
+          lastCenter = { x: e.clientX, y: e.clientY };
+          applyGraphTransform();
+        } else if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+
+          if (lastPinchDist && dist > 10) {
+            const ratio = dist / lastPinchDist;
+            state.graphTransform.scale = Math.max(0.45, Math.min(2.2, state.graphTransform.scale * ratio));
+          }
+          if (lastCenter) {
+            state.graphTransform.x += center.x - lastCenter.x;
+            state.graphTransform.y += center.y - lastCenter.y;
+          }
+          lastPinchDist = dist;
+          lastCenter = center;
+          applyGraphTransform();
+        }
+      });
+
+      const endPointer = (e) => {
+        pointers.delete(e.pointerId);
+        if (pointers.size === 1) {
+          const p = Array.from(pointers.values())[0];
+          lastCenter = { x: p.x, y: p.y };
+          lastPinchDist = null;
+        } else if (pointers.size === 0) {
+          lastCenter = null;
+          lastPinchDist = null;
+        }
+      };
+
+      vp.addEventListener('pointerup', endPointer);
+      vp.addEventListener('pointercancel', endPointer);
+
+      // Desktop Wheel Zoom
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        state.graphTransform.scale = Math.max(0.45, Math.min(2.2, +(state.graphTransform.scale * factor).toFixed(3)));
+        applyGraphTransform();
+      }, { passive: false });
+    }
+
+    /* ========================================================================
+       17. Wire Up Global Event Listeners & Boot
+       ======================================================================== */
+    function bindGlobalEvents() {
+      // Tab Navigation
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Sync pill shortcut
+      document.querySelectorAll('.js-sync-pill').forEach(btn => {
+        btn.addEventListener('click', () => switchTab('sync'));
+      });
+
+      // Clear Demo Data Banner
+      document.getElementById('clear-demo-btn').addEventListener('click', () => {
+        openConfirmModal(
+          '清空体验数据',
+          '清空后将只保留「我」中心节点，体验提示条会永久消失。确定开始你的个人记录吗？',
+          '一键清空',
+          () => {
+            state.db = createEmptyDB();
+            state.ui.focusId = 'me';
+            state.ui.selectedId = 'me';
+            state.ui.circleFilter = 'all';
+            state.globalPositions = {};
+            saveDBLocal(false);
+            renderAll();
+            showToast('已清空体验数据，欢迎开始使用星罗', 'success');
+          }
+        );
+      });
+
+      // Graph Mode Toggle
+      document.querySelectorAll('[data-graph-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ui.graphMode = btn.dataset.graphMode;
+          resetGraphTransform();
+          renderGraph();
+        });
+      });
+
+      // Graph Zoom Buttons
+      document.getElementById('zoom-in-btn').addEventListener('click', () => {
+        state.graphTransform.scale = Math.min(2.2, +(state.graphTransform.scale + 0.18).toFixed(2));
+        applyGraphTransform();
+      });
+      document.getElementById('zoom-out-btn').addEventListener('click', () => {
+        state.graphTransform.scale = Math.max(0.45, +(state.graphTransform.scale - 0.18).toFixed(2));
+        applyGraphTransform();
+      });
+      document.getElementById('zoom-reset-btn').addEventListener('click', resetGraphTransform);
+
+      // Graph Search
+      const gSearch = document.getElementById('graph-search-input');
+      const gClear = document.getElementById('graph-search-clear');
+      gSearch.addEventListener('input', () => {
+        state.ui.graphQuery = gSearch.value;
+        gClear.classList.toggle('hidden', !gSearch.value);
+        renderGraph();
+      });
+      gClear.addEventListener('click', () => {
+        gSearch.value = '';
+        state.ui.graphQuery = '';
+        gClear.classList.add('hidden');
+        renderGraph();
+      });
+
+      // FABs & Desktop Quick Buttons
+      document.getElementById('fab-capture-btn').addEventListener('click', () => switchTab('capture'));
+      document.getElementById('desktop-quick-capture').addEventListener('click', () => switchTab('capture'));
+      document.getElementById('fab-temp-btn').addEventListener('click', () => openPersonModal(null, true));
+      document.getElementById('desktop-quick-temp').addEventListener('click', () => openPersonModal(null, true));
+
+      // Capture Mode Switch (AI vs Touch)
+      document.querySelectorAll('[data-capture-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ui.captureMode = btn.dataset.captureMode;
+          document.querySelectorAll('[data-capture-mode]').forEach(b => b.classList.toggle('active', b === btn));
+          const isAI = state.ui.captureMode === 'ai';
+          document.getElementById('capture-ai-panel').classList.toggle('hidden', !isAI);
+          document.getElementById('ai-action-row').classList.toggle('hidden', !isAI);
+          document.getElementById('capture-touch-panel').classList.toggle('hidden', isAI);
+          if (!isAI) rebuildTouchTokens();
+        });
+      });
+
+      // Capture Textarea
+      const capText = document.getElementById('capture-textarea');
+      capText.addEventListener('input', () => {
+        document.getElementById('capture-char-count').textContent = `${capText.value.length} 字`;
+        if (state.ui.captureMode === 'touch') rebuildTouchTokens();
+      });
+
+      // AI Config Panel
+      document.getElementById('toggle-ai-config-btn').addEventListener('click', () => {
+        document.getElementById('ai-config-panel').classList.toggle('hidden');
+      });
+      document.getElementById('save-ai-config-btn').addEventListener('click', () => {
+        state.settings.aiBaseUrl = document.getElementById('ai-base-url').value.trim() || 'https://api.deepseek.com/v1/chat/completions';
+        state.settings.aiModel = document.getElementById('ai-model').value.trim() || 'deepseek-chat';
+        state.settings.aiApiKey = document.getElementById('ai-api-key').value.trim();
+        saveSettings();
+        initCaptureDefaults();
+        document.getElementById('ai-config-panel').classList.add('hidden');
+        showToast('大模型 API 配置已保存到本机', 'success');
+      });
+      document.getElementById('run-ai-extract-btn').addEventListener('click', runAIExtraction);
+
+      // Web Speech API Dictation (graceful fallback)
+      const voiceBtn = document.getElementById('voice-dictate-btn');
+      let recognition = null;
+      let isListening = false;
+      voiceBtn.addEventListener('click', () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          return showToast('当前浏览器不支持网页语音，请直接使用手机输入法自带语音转文字', 'default');
+        }
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SpeechRec();
+        recognition.lang = 'zh-CN';
+        recognition.interimResults = false;
+        recognition.onstart = () => {
+          isListening = true;
+          document.getElementById('voice-btn-label').textContent = '聆听中...点此停止';
+        };
+        recognition.onresult = (e) => {
+          const transcript = e.results[0][0].transcript;
+          capText.value = (capText.value ? capText.value + ' ' : '') + transcript;
+          capText.dispatchEvent(new Event('input'));
+        };
+        recognition.onerror = () => showToast('语音识别中断，可改用输入法语音', 'error');
+        recognition.onend = () => {
+          isListening = false;
+          document.getElementById('voice-btn-label').textContent = '语音转写';
+        };
+        recognition.start();
+      });
+
+      // Touch Segmenter Controls
+      document.querySelectorAll('#touch-role-bar .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ui.tokenRole = btn.dataset.tokenRole;
+          document.querySelectorAll('#touch-role-bar .chip').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+      const mergeTokBtn = document.getElementById('toggle-merge-token-btn');
+      mergeTokBtn.addEventListener('click', () => {
+        state.ui.mergeTokenMode = !state.ui.mergeTokenMode;
+        state.ui.mergeTokenFirstIdx = null;
+        mergeTokBtn.classList.toggle('active', state.ui.mergeTokenMode);
+        mergeTokBtn.querySelector('span').textContent = state.ui.mergeTokenMode ? '合并相邻词：开（点两个词）' : '合并相邻词：关';
+        renderTouchTokens();
+      });
+      document.getElementById('commit-touch-btn').addEventListener('click', commitTouchCapture);
+
+      // Directory Search & Filters
+      const dSearch = document.getElementById('dir-search-input');
+      dSearch.addEventListener('input', () => {
+        state.ui.dirQuery = dSearch.value;
+        renderDirectory();
+      });
+      document.getElementById('dir-search-clear').addEventListener('click', () => {
+        dSearch.value = '';
+        state.ui.dirQuery = '';
+        renderDirectory();
+      });
+      document.querySelectorAll('#dir-dim-bar .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ui.dirDim = btn.dataset.dim;
+          updateDirDimButtons();
+          renderDirectory();
+        });
+      });
+      document.getElementById('dir-add-person-btn').addEventListener('click', () => openPersonModal(null, false));
+
+      // Sync & Backup Controls
+      const gistIdInp = document.getElementById('gist-id-input');
+      const gistTokInp = document.getElementById('gist-token-input');
+      const autoPullChk = document.getElementById('auto-pull-check');
+      const autoPushChk = document.getElementById('auto-push-check');
+
+      gistIdInp.value = state.settings.gistId || '';
+      gistTokInp.value = state.settings.gistToken || '';
+      autoPullChk.checked = !!state.settings.autoPull;
+      autoPushChk.checked = !!state.settings.autoPush;
+
+      document.getElementById('toggle-token-vis').addEventListener('click', () => {
+        gistTokInp.type = gistTokInp.type === 'password' ? 'text' : 'password';
+      });
+      autoPullChk.addEventListener('change', () => { state.settings.autoPull = autoPullChk.checked; saveSettings(); });
+      autoPushChk.addEventListener('change', () => { state.settings.autoPush = autoPushChk.checked; saveSettings(); });
+
+      document.getElementById('sync-now-btn').addEventListener('click', () => {
+        state.settings.gistId = gistIdInp.value.trim();
+        state.settings.gistToken = gistTokInp.value.trim();
+        saveSettings();
+        syncWithGist('manual');
+      });
+      document.getElementById('create-gist-btn').addEventListener('click', createNewGist);
+
+      // Export / Import JSON
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `xingluo-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已导出本地 JSON 备份', 'success');
+      });
+
+      const fileInput = document.getElementById('import-json-file');
+      document.getElementById('import-json-btn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.people) || !Array.isArray(parsed.edges)) {
+              throw new Error('文件格式不符合星罗备份规范');
+            }
+            openConfirmModal(
+              '确认导入恢复',
+              `即将导入 ${parsed.people.length} 位联系人与 ${parsed.events?.length || 0} 条记录，覆盖当前本地数据。确定继续吗？`,
+              '确认恢复',
+              () => {
+                state.db = parsed;
+                state.db.isDemo = false;
+                ensureMeNode();
+                state.ui.focusId = 'me';
+                state.ui.selectedId = 'me';
+                state.globalPositions = {};
+                saveDBLocal();
+                renderAll();
+                showToast('JSON 备份已恢复', 'success');
+              }
+            );
+          } catch (err) {
+            showToast(`导入失败：${err.message}`, 'error');
+          } finally {
+            fileInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('clear-local-data-btn').addEventListener('click', () => {
+        openConfirmModal(
+          '清空本地所有数据',
+          '此操作将清空本机所有人物、连线与时间线记录（不会删除已存在的云端 Gist）。建议先导出 JSON 备份。确定清空吗？',
+          '确认清空',
+          () => {
+            state.db = createEmptyDB();
+            state.ui.focusId = 'me';
+            state.ui.selectedId = 'me';
+            state.globalPositions = {};
+            saveDBLocal(false);
+            renderAll();
+            showToast('本地数据已重置为空白库');
+          },
+          true
+        );
+      });
+
+      // Responsive re-render on desktop/mobile breakpoint cross
+      let lastDesktop = window.innerWidth >= 1024;
+      window.addEventListener('resize', () => {
+        const isDesktop = window.innerWidth >= 1024;
+        if (isDesktop !== lastDesktop) {
+          lastDesktop = isDesktop;
+          state.ui.mobileDossierOpen = false;
+          renderAll();
+        }
+      });
+    }
+
+    /* ========================================================================
+       18. Bootstrap
+       ======================================================================== */
+    loadAll();
+    initCaptureDefaults();
+    initGraphGestures();
+    bindGlobalEvents();
+    renderAll();
+
+    // Auto-pull on open if configured
+    if (state.settings.autoPull && state.settings.gistId && state.settings.gistToken) {
+      syncWithGist('pull_auto');
+    }
+  })();
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+  </script>
+</body>
+</html>
